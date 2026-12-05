@@ -1,8 +1,8 @@
-# Lernova
+# Learnova
 
 > An adaptive learning and mastery workspace that helps learners plan realistically, practise deliberately, and retain what they understand.
 
-Lernova is built around a simple distinction: time spent studying is not the same as learning. The product combines workload planning, subject and topic structure, focused execution, active recall, spaced review, and progress evidence in one workspace.
+Learnova is built around a simple distinction: time spent studying is not the same as learning. The product combines workload planning, subject and topic structure, focused execution, active recall, spaced review, and progress evidence in one workspace.
 
 ## Product loop
 
@@ -30,7 +30,7 @@ Lernova is built around a simple distinction: time spent studying is not the sam
 
 ## Important boundaries
 
-Lernova is still an evolving product. The current planner is daily and recovery is user-triggered; it does not yet automatically detect missed sessions, rebalance multiple days, or reflow a plan after every overrun. Practice confidence is self-reported and is not an objective mastery score. Authentication and cloud sync are not implemented; guest data remains in the browser on the current device.
+Learnova is still an evolving product. The current planner is daily and recovery is user-triggered; it does not yet automatically detect missed sessions, rebalance multiple days, or reflow a plan after every overrun. Practice confidence is self-reported and is not an objective mastery score. Authentication and cloud sync are not implemented; guest data remains in the browser on the current device.
 
 The scheduler is deterministic and explainable. AI is an optional assistant, not the authority for time arithmetic or silently changing a learner's commitments.
 
@@ -68,4 +68,4 @@ The browser storage keys retain the historical `startstudy-` prefix so existing 
 
 ## Product principle
 
-Lernova is an adaptive learning and mastery platform—not merely a deadline tracker, timer, or AI chatbot. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.
+Learnova is an adaptive learning and mastery platform—not merely a deadline tracker, timer, or AI chatbot. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.
