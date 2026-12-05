@@ -16,7 +16,7 @@
 | Adaptive daily plan preview | Done | Deterministic priority, urgency, capacity and energy-fit scoring. |
 | Break allocation and unscheduled-work list | Done | Plan stays within the available-time budget. |
 | Manual recovery plan | Done | Rebuilds from remaining task effort when the user asks. |
-| Timer-to-task progress | Done | Completed focus time from plan-created sessions updates linked task effort. |
+| Timer-to-task progress | Done | Completed focus time from plan-created sessions updates linked task effort; persisted credit prevents duplicate progress after reset. |
 | Permanent subject and topic library | Done | Custom subjects/topics stored locally and linkable to tasks. |
 
 ## Not implemented yet
@@ -41,4 +41,4 @@ StartStudy is an adaptive learning and workload system, not a deadline tracker. 
 
 ## Verification status
 
-The new planner includes unit tests in `src/utils/adaptivePlanner.test.js`. They have been authored but have **not yet been executed in a local install or CI environment**. Do not treat the feature branch as production-verified until lint, tests, build, and browser checks pass.
+The planner and session-progress logic have unit tests in `src/utils/`. GitHub Actions is the source of truth for the latest automated test, lint and build results. A passing CI run does not replace end-to-end browser testing.
