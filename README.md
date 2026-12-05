@@ -1,13 +1,11 @@
-# StartStudy 📚
-
-> **Live preview:** [focused-startstudy.vercel.app](https://focused-startstudy.vercel.app) — latest frontend preview.
+# Lernova
 
 > An adaptive learning and workload workspace designed to help students decide what to study, fit it into realistic time, and recover when plans change.
 
 ---
 
 ## 🎯 Scope
-StartStudy is being developed around a broader problem: students' study plans often break when assignments, fatigue, interruptions and changing priorities collide. The product combines a workload planner, a learning library, focus sessions and progress tracking. It is not intended to be just a deadline list or a timer.
+Lernova is being developed around a broader problem: students' study plans often break when assignments, fatigue, interruptions and changing priorities collide. The product combines a workload planner, a learning library, focus sessions and progress tracking. It is not intended to be just a deadline list or a timer.
 
 ---
 
@@ -36,7 +34,7 @@ StartStudy is being developed around a broader problem: students' study plans of
 ---
 
 ## 🚫 Excluded Features (By Design)
-To keep the app completely focused and lightweight, StartStudy intentionally excludes:
+To keep the app completely focused and lightweight, Lernova intentionally excludes:
 - No login / signup or authentication barriers
 - No AI chat assistants
 - No social feeds or public profiles
