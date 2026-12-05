@@ -2,6 +2,8 @@
 
 > An adaptive learning and mastery workspace that helps learners plan realistically, practise deliberately, and retain what they understand.
 
+**Live app:** https://learnova-workspace.vercel.app
+
 Learnova is built around a simple distinction: time spent studying is not the same as learning. The product combines workload planning, subject and topic structure, focused execution, active recall, spaced review, and progress evidence in one workspace.
 
 ## Product loop
