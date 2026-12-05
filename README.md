@@ -1,92 +1,71 @@
-# StartStudy 📚
+# Learnova
 
-> **Live preview:** [focused-startstudy.vercel.app](https://focused-startstudy.vercel.app) — latest frontend preview.
+> An adaptive learning and mastery workspace that helps learners plan realistically, practise deliberately, and retain what they understand.
 
-> A focused study session web application designed to help students overcome procrastination by making it frictionless to start, track, and complete study sessions.
+Learnova is built around a simple distinction: time spent studying is not the same as learning. The product combines workload planning, subject and topic structure, focused execution, active recall, spaced review, and progress evidence in one workspace.
 
----
+## Product loop
 
-## 🎯 Scope
-StartStudy directly tackles student procrastination through a distraction-free, zero-friction interface. By eliminating barriers like login walls, complicated setup, and excessive menus, students can immediately create a session, start a timer, and build study momentum.
+1. Capture assignments, learning goals, practice, and revision as structured tasks.
+2. Organise work by subject and topic.
+3. Estimate remaining effort, due dates, importance, and energy demand.
+4. Generate a daily plan that respects available time, includes breaks, and exposes work that will not fit.
+5. Execute planned blocks with focus sessions and record actual progress.
+6. Rebuild the remaining plan when priorities or capacity change.
+7. Practise recall and schedule future reviews to strengthen retention.
 
----
+## Current capabilities
 
-## 🗺️ User Journey
-1. **Open the Dashboard:** View today's date, current study stats, and active sessions.
-2. **Enter a Subject:** Type the topic or subject (e.g. "Calculus Chapter 3", "Biology Cell Division").
-3. **Select Study Duration:** Choose from focused duration intervals (5 to 120 minutes, defaulting to 25m Pomodoro).
-4. **Create a Session:** Click **+ Add** to instantly add the session to today's queue.
-5. **Start Countdown Timer:** Click **▶ Start** to initiate the countdown.
-6. **Pause or Resume:** Need a quick break or interruption? Click **⏸ Pause** and **▶ Start** at any time.
-7. **Complete Session:** Hit the green **✓** button or let the timer reach zero to automatically record it as completed.
-8. **View Today's Progress:** Review all finished sessions with completion timestamps and total study time accumulated.
+- Guest-first workspace with responsive desktop and mobile navigation.
+- Focus sessions with start, pause, resume, reset, completion, and a distraction-reduced focus view.
+- Session queue, subtasks, and 30-day study history.
+- Workload task capture for assignments, learning, practice, and revision.
+- Task metadata for due date, estimated and remaining effort, importance, and energy demand.
+- Deterministic daily planning with capacity limits, priority and urgency scoring, break allocation, and an unscheduled-work list.
+- User-triggered recovery planning from remaining task effort.
+- Subject and topic library with task relationships.
+- Practice prompts with self-rated recall and spaced-review intervals.
+- Topic-level recall evidence, clearly distinguished from objective mastery.
+- Optional AI Coach modes for planning, task breakdown, and insights; server-side Gemini configuration is required.
 
----
+## Important boundaries
 
-## ✨ Must-have Features
-- **Add Study Sessions:** Subject input and duration selection.
-- **Countdown Timer:** Live, accurate countdown timer with second-level precision.
-- **Timer Controls:** Fluid Start, Pause, and Resume state transitions.
-- **Session Completion:** Manual completion checkmark or automatic transition when the timer expires.
-- **Daily Progress Dashboard:** Real-time counters for Total Sessions, Completed Sessions, and Total Study Hours/Minutes.
-- **Local Storage Persistence:** All sessions and remaining times automatically saved to browser `localStorage` keyed per day (`startstudy-sessions-YYYY-MM-DD`).
-- **Page Refresh Safety:** Running timers safely pause on page reload so timers never silently drain or drift in the background.
-- **Responsive Interface:** Custom dark navy design with cyan/blue accents optimized for desktop, tablet, and mobile browsers.
+Learnova is still an evolving product. The current planner is daily and recovery is user-triggered; it does not yet automatically detect missed sessions, rebalance multiple days, or reflow a plan after every overrun. Practice confidence is self-reported and is not an objective mastery score. Authentication and cloud sync are not implemented; guest data remains in the browser on the current device.
 
----
+The scheduler is deterministic and explainable. AI is an optional assistant, not the authority for time arithmetic or silently changing a learner's commitments.
 
-## 🚫 Excluded Features (By Design)
-To keep the app completely focused and lightweight, StartStudy intentionally excludes:
-- No login / signup or authentication barriers
-- No AI chat assistants
-- No social feeds or public profiles
-- No competitive leaderboards
-- No intrusive notification popups
-- No bloated analytics
+## Technology
 
----
+- React 19 and Vite
+- JavaScript ES modules
+- Vanilla CSS and Geist typography
+- Browser local storage for guest persistence
+- Node test runner and Oxlint
+- Vercel deployment and server-side Gemini API route
 
-## 🛠️ Technology Stack
-- **Frontend Framework:** React 19 + Vite 8
-- **Styling:** Modern, vanilla CSS (responsive flexbox & grid, custom properties, dark navy palette)
-- **Language:** JavaScript (ES modules)
-- **State & Persistence:** React hooks (`useState`, `useEffect`, `useCallback`) + browser `localStorage`
-- **Version Control:** Git & GitHub
-- **Deployment:** Vercel
+## Run locally
 
----
+Requirements: Node.js and npm.
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm
-
-### 1. Install Dependencies
 ```bash
 npm install
-```
-
-### 2. Run Local Development Server
-```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 3. Build for Production
+Open the local URL printed by Vite (normally http://localhost:5173).
+
+Run checks:
+
 ```bash
+npm test
+npm run lint
 npm run build
 ```
-Compiled production assets will be output to the `dist/` directory.
 
-### 4. Deploy to Vercel
-Deploy directly using the Vercel CLI:
-```bash
-vercel
-```
-Or push to a GitHub repository and import the repository into your [Vercel Dashboard](https://vercel.com). Vercel will automatically detect the Vite framework preset.
+## Data compatibility
 
----
+The browser storage keys retain the historical `startstudy-` prefix so existing guest data is not silently abandoned during the brand rename. Do not rename these keys without adding and testing a one-time migration.
 
-## 🏆 Success Criteria
-A student must be able to create, start, and complete a study session and see the completed session recorded successfully on their dashboard.
+## Product principle
+
+Learnova is an adaptive learning and mastery platform—not merely a deadline tracker, timer, or AI chatbot. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.

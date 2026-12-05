@@ -111,11 +111,14 @@ export function summarizeStudyHistory({
     for (const session of daySessions) {
       totalSessions += 1
       const isCompleted = session.status === 'completed'
+      const focusedMinutes = Number.isFinite(session.focusedMinutes) && session.focusedMinutes >= 0
+        ? session.focusedMinutes
+        : session.duration
       if (isCompleted) {
         completedSessions += 1
-        totalFocusedMinutes += session.duration
+        totalFocusedMinutes += focusedMinutes
         dayCompleted += 1
-        dayFocused += session.duration
+        dayFocused += focusedMinutes
       }
 
       const rawSubject = typeof session.subject === 'string' ? session.subject.trim() : ''
@@ -130,7 +133,7 @@ export function summarizeStudyHistory({
         existing.totalSessions += 1
         if (isCompleted) {
           existing.completedSessions += 1
-          existing.focusedMinutes += session.duration
+          existing.focusedMinutes += focusedMinutes
         }
         subjectMap.set(key, existing)
       }

@@ -11,7 +11,7 @@ function formatFocusedTotal(minutes) {
   return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
 }
 
-export default function ProgressView({ sessions, today, onAddRecommended }) {
+export default function ProgressView({ sessions, today, onAddRecommended, subjects = [] }) {
   const history = useMemo(
     () => summarizeStudyHistory({
       days: 30,
@@ -21,6 +21,26 @@ export default function ProgressView({ sessions, today, onAddRecommended }) {
   )
 
   const historySummary = useMemo(() => buildHistorySummary(history), [history])
+
+  const topicRecall = useMemo(() => subjects.flatMap(subject => (
+    (subject.topics || []).map(topic => {
+      const prompts = topic.prompts || []
+      const reviewed = prompts.filter(prompt => prompt.reviewCount > 0)
+      return {
+        id: topic.id,
+        subject: subject.name,
+        topic: topic.name,
+        cards: prompts.length,
+        reviewed: reviewed.length,
+        confidence: reviewed.length
+          ? Math.round(reviewed.reduce((sum, prompt) => sum + (prompt.confidenceScore || 0), 0) / reviewed.length)
+          : null,
+        due: prompts.filter(prompt => !prompt.nextReviewAt || prompt.nextReviewAt <= Date.now()).length,
+      }
+    })
+  )), [subjects])
+
+
 
   const [insights, setInsights] = useState(null)
   const [loadingInsights, setLoadingInsights] = useState(false)
@@ -171,6 +191,23 @@ export default function ProgressView({ sessions, today, onAddRecommended }) {
           </strong>
           <span className="desk-stat-note">Days with at least one completed block</span>
         </article>
+      </section>
+
+
+      <section className="desk-panel topic-recall-panel" aria-label="Topic recall confidence">
+        <div className="panel-top-row"><div><h2>Topic recall</h2><p className="panel-caption">Evidence from your own recall-card reviews, separate from time spent</p></div></div>
+        {topicRecall.length === 0 || topicRecall.every(topic => topic.cards === 0) ? (
+          <div className="desk-empty"><h3>No recall evidence yet.</h3><p>Create recall cards in Practice and rate how well you remember them. Topic confidence will appear here.</p></div>
+        ) : (
+          <div className="topic-recall-list">{topicRecall.filter(topic => topic.cards > 0).map(topic => (
+            <article className="topic-recall-row" key={topic.id}>
+              <div className="topic-recall-name"><strong>{topic.topic}</strong><span>{topic.subject} · {topic.reviewed}/{topic.cards} reviewed</span></div>
+              <div className="topic-recall-meter"><div><span style={{ width: `${topic.confidence ?? 0}%` }} /></div><strong>{topic.confidence === null ? 'Not rated' : `${topic.confidence}%`}</strong></div>
+              <span className="topic-recall-due">{topic.due} due</span>
+            </article>
+          ))}</div>
+        )}
+        <p className="planner-footnote">Recall confidence is a self-rating summary, not an independently verified mastery score.</p>
       </section>
 
       <section className="desk-panel" aria-label="30-day activity chart">

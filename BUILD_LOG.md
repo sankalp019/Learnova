@@ -70,3 +70,17 @@ Note: These are summaries of the development instructions, not exact transcripts
 
 ## Final Status
 The MVP has been built, pushed to GitHub, and deployed. The production build succeeded. Core functionality was checked during development.
+
+## Adaptive learning implementation slice
+
+- Added a local-first task model and deterministic daily planner.
+- Added the workload Plan page, subject/topic library, and task-linked focus sessions.
+- Completed focus time updates linked task effort; manual recovery rebuilds from remaining effort.
+- Added active-recall cards, self-rated recall confidence, and simple spaced-review intervals.
+- Added topic recall evidence to the Mastery page.
+- Added CI verification for tests, lint, and production build.
+
+Verification is pending on the feature branch; do not treat this slice as production-ready until CI and browser checks pass.
+
+- Added recall cards with self-rated review intervals and topic-level recall evidence in Mastery.
+- Corrected focus analytics to use actual elapsed focus minutes when a session is completed early.

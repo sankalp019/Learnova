@@ -1,5 +1,5 @@
 {
-  "name": "startstudy",
+  "name": "learnova",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/utils/studyHistory.test.js api/coach.test.js",
+    "test": "node --test src/utils/studyHistory.test.js src/utils/adaptivePlanner.test.js src/utils/sessionProgress.test.js api/coach.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

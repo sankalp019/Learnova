@@ -10,20 +10,20 @@ const steps = [
 
 function Brand({ light = false }) {
   return (
-    <a className={`ss-brand ${light ? 'ss-brand-light' : ''}`} href="#" aria-label="StartStudy home">
+    <a className={`ss-brand ${light ? 'ss-brand-light' : ''}`} href="#" aria-label="Learnova home">
       <span className="ss-brand-mark"><span /><span /><span /></span>
-      <span>startstudy</span>
+      <span>learnova</span>
     </a>
   )
 }
 
 function ProductPreview() {
   return (
-    <div className="ss-preview-wrap" aria-label="Illustrative preview of the StartStudy learning workspace">
+    <div className="ss-preview-wrap" aria-label="Illustrative preview of the Learnova learning workspace">
       <div className="ss-preview-glow" />
       <div className="ss-preview">
         <div className="ss-preview-top">
-          <div className="ss-preview-brand"><span className="ss-mini-mark">s</span> startstudy <span className="ss-preview-divider">/</span> learning path</div>
+          <div className="ss-preview-brand"><span className="ss-mini-mark">s</span> learnova <span className="ss-preview-divider">/</span> learning path</div>
           <span className="ss-preview-tag"><span /> YOUR LEARNING SPACE</span>
         </div>
         <div className="ss-preview-body">
@@ -59,7 +59,7 @@ function ProductPreview() {
       </div>
       <div className="ss-float-card ss-float-top"><span className="ss-float-check"><Check size={14} /></span><span>Learn with intention<small>Not just another timer</small></span></div>
       <div className="ss-float-card ss-float-bottom"><span className="ss-float-spark">✳</span><span>Understand → Remember → Apply</span></div>
-      <div className="ss-preview-caption">A glimpse of learning with StartStudy</div>
+      <div className="ss-preview-caption">A glimpse of learning with Learnova</div>
     </div>
   )
 }
@@ -96,7 +96,7 @@ export default function LandingPage({ onEnterWorkspace }) {
         <div className="ss-section-kicker">THE POINT ISN'T MORE TIME</div>
         <div className="ss-manifesto-grid">
           <h2>Studying is an activity.<br /><em>Learning is the outcome.</em></h2>
-          <div className="ss-manifesto-copy"><p>It's easy to measure minutes. It's harder—and much more useful—to know what you understand, what you can recall, and where you're still guessing.</p><p>StartStudy is being built around that difference.</p><a href="#workspace" className="ss-text-link">Explore the approach <ArrowDownRight size={16} /></a></div>
+          <div className="ss-manifesto-copy"><p>It's easy to measure minutes. It's harder—and much more useful—to know what you understand, what you can recall, and where you're still guessing.</p><p>Learnova is being built around that difference.</p><a href="#workspace" className="ss-text-link">Explore the approach <ArrowDownRight size={16} /></a></div>
         </div>
       </section>
 
@@ -125,7 +125,7 @@ export default function LandingPage({ onEnterWorkspace }) {
       <section className="ss-final-cta">
         <div className="ss-section-kicker">YOUR NEXT IDEA IS WAITING</div>
         <h2>Don't just cover it.<br /><em>Know it.</em></h2>
-        <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Start with StartStudy <ArrowRight size={17} /></a>
+        <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Start with Learnova <ArrowRight size={17} /></a>
         <span className="ss-final-note">A better relationship with learning starts one concept at a time.</span>
       </section>
 

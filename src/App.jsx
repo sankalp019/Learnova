@@ -1,5 +1,5 @@
-// App.jsx – StartStudy Workspace
-import { useState, useCallback, useEffect, useMemo } from 'react'
+// App.jsx – Learnova Workspace
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   BookOpenText,
@@ -11,6 +11,7 @@ import {
   Target,
   Timer,
   Check,
+  ClipboardList,
 } from 'lucide-react'
 import { useLocalStorage } from './useLocalStorage'
 import { normalizeSubtasks, summarizeStudyHistory } from './utils/studyHistory'
@@ -22,6 +23,10 @@ import ProgressView from './ProgressView'
 import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
 import FocusModeOverlay from './components/FocusModeOverlay'
+import PlannerView from './components/PlannerView'
+import LibraryView from './components/LibraryView'
+import { normalizeTasks, updateTaskProgress } from './utils/learningTasks'
+import { getTaskProgressCredit, resetSessionForAnotherRun } from './utils/sessionProgress'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
 import {
@@ -36,6 +41,8 @@ import {
 const NAV_ITEMS = [
   { id: 'today', label: 'Home', icon: House, href: '#today' },
   { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },
+  { id: 'planner', label: 'Plan', icon: ClipboardList, href: '#planner' },
+  { id: 'library', label: 'Library', icon: BookOpenText, href: '#library' },
   { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
   { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
   { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
@@ -51,15 +58,22 @@ function formatDate(dateStr) {
 }
 
 function totalMinutes(sessions) {
-  return sessions.filter(s => s.status === 'completed').reduce((acc, s) => acc + s.duration, 0)
+  return sessions.filter(s => s.status === 'completed').reduce((acc, s) => acc + (s.focusedMinutes ?? s.duration), 0)
 }
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 }
 
-function completeSession(session, now = Date.now()) {
-  return { ...session, remaining: 0, endsAt: null, status: 'completed', completedAt: now }
+function completeSession(session, now = Date.now(), focusedSeconds = session.duration * 60) {
+  return {
+    ...session,
+    remaining: 0,
+    endsAt: null,
+    status: 'completed',
+    completedAt: now,
+    focusedMinutes: Math.floor(Math.max(0, focusedSeconds) / 60),
+  }
 }
 
 function computeRemaining(session, now = Date.now()) {
@@ -76,7 +90,7 @@ function formatClock(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const DEFAULT_TITLE = 'StartStudy — Beat Procrastination'
+const DEFAULT_TITLE = 'Learnova — Beat Procrastination'
 const EMPTY_SESSIONS = []
 const DAILY_GOAL_MINUTES = 120
 
@@ -102,6 +116,11 @@ function setPageTitle(title) {
 export default function App() {
   const [today] = useState(todayKey)
   const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
+  const sessionsRef = useRef(sessions)
+  useEffect(() => { sessionsRef.current = sessions }, [sessions])
+  const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
+  const [subjects, setSubjects] = useLocalStorage('startstudy-subject-library', [])
+  const appliedTaskProgressRef = useRef(new Set())
   const [showCompleted, setShowCompleted] = useState(true)
   const [activeView, setActiveView] = useState('today')
   const [focusSessionId, setFocusSessionId] = useState(null)
@@ -126,13 +145,13 @@ export default function App() {
   useEffect(() => {
     setPageTitle(
       runningSession
-        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — StartStudy`
+        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — Learnova`
         : DEFAULT_TITLE
     )
     return () => setPageTitle(DEFAULT_TITLE)
   }, [runningSession])
 
-  const handleAdd = useCallback(({ subject, duration, subtasks }) => {
+  const handleAdd = useCallback(({ subject, duration, subtasks, taskId }) => {
     const normalizedSubtasks = normalizeSubtasks(subtasks)
     const newSession = {
       id: uid(),
@@ -144,12 +163,33 @@ export default function App() {
       createdAt: Date.now(),
       completedAt: null,
       ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),
+      ...(typeof taskId === 'string' ? { taskId } : {}),
     }
     setSessions(prev => [newSession, ...prev])
   }, [setSessions])
 
+
+  const applyLinkedTaskProgress = useCallback((session, focusedMinutes) => {
+    if (!session?.taskId || appliedTaskProgressRef.current.has(session.id)) return
+    const credit = getTaskProgressCredit(session, focusedMinutes)
+    if (credit.additionalMinutes <= 0) return
+    appliedTaskProgressRef.current.add(session.id)
+    setTasks(prev => normalizeTasks(prev).map(task => (
+      task.id === session.taskId
+        ? updateTaskProgress(task, credit.additionalMinutes)
+        : task
+    )))
+    setSessions(prev => prev.map(item => (
+      item.id === session.id
+        ? { ...item, taskProgressAppliedMinutes: credit.totalCreditedMinutes }
+        : item
+    )))
+  }, [setTasks, setSessions])
+
   const handleTick = useCallback((id) => {
     const now = Date.now()
+    const target = sessionsRef.current.find(session => session.id === id && session.status === 'running')
+    if (target && computeRemaining(target, now) <= 0) applyLinkedTaskProgress(target, target.duration)
     setSessions(prev => {
       let changed = false
       const next = prev.map(s => {
@@ -165,7 +205,7 @@ export default function App() {
       })
       return changed ? next : prev
     })
-  }, [setSessions])
+  }, [setSessions, applyLinkedTaskProgress])
 
   const runningId = runningSession?.id ?? null
 
@@ -222,14 +262,19 @@ export default function App() {
 
   const handleComplete = useCallback((id) => {
     const now = Date.now()
-    setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now) : s)))
-  }, [setSessions])
+    const target = sessions.find(session => session.id === id)
+    const remaining = target
+      ? (target.status === 'running' ? computeRemaining(target, now) : (target.remaining ?? target.duration * 60))
+      : 0
+    const focusedSeconds = target ? Math.max(0, target.duration * 60 - remaining) : 0
+    if (target) applyLinkedTaskProgress(target, focusedSeconds / 60)
+    setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now, focusedSeconds) : s)))
+  }, [sessions, setSessions, applyLinkedTaskProgress])
 
   const handleReset = useCallback((id) => {
+    appliedTaskProgressRef.current.delete(id)
     setSessions(prev => prev.map(s => (
-      s.id === id
-        ? { ...s, remaining: s.duration * 60, endsAt: null, status: 'pending', completedAt: null }
-        : s
+      s.id === id ? resetSessionForAnotherRun(s) : s
     )))
   }, [setSessions])
 
@@ -321,14 +366,14 @@ export default function App() {
           <a
             className="brand-lockup"
             href="#today"
-            aria-label="StartStudy home"
+            aria-label="Learnova home"
             onClick={(e) => {
               e.preventDefault()
               setActiveView('today')
             }}
           >
             <span className="brand-mark"><LogoIcon size={22} /></span>
-            <strong>StartStudy</strong>
+            <strong>Learnova</strong>
           </a>
 
           <nav className="side-nav" aria-label="Main navigation">
@@ -803,6 +848,23 @@ export default function App() {
                 </motion.div>
               )}
 
+
+              {activeView === 'planner' && (
+                <motion.div
+                  key="planner"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <PlannerView
+                    tasks={normalizeTasks(tasks)}
+                    onTasksChange={setTasks}
+                    onAddSession={handleAdd}
+                  />
+                </motion.div>
+              )}
+
               {activeView === 'progress' && (
                 <motion.div
                   key="progress"
@@ -814,11 +876,25 @@ export default function App() {
                   <ProgressView
                     sessions={sessions}
                     today={today}
+                    subjects={subjects}
                     onAddRecommended={(rec) => {
                       handleAdd(rec)
                       setActiveView('today')
                     }}
                   />
+                </motion.div>
+              )}
+
+
+              {activeView === 'library' && (
+                <motion.div
+                  key="library"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <LibraryView subjects={subjects} onChange={setSubjects} />
                 </motion.div>
               )}
 
@@ -830,7 +906,7 @@ export default function App() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.18 }}
                 >
-                  <PracticeView onNavigate={setActiveView} />
+                  <PracticeView subjects={subjects} onSubjectsChange={setSubjects} onNavigate={setActiveView} />
                 </motion.div>
               )}
 
@@ -852,7 +928,7 @@ export default function App() {
             </AnimatePresence>
 
             <footer className="desk-footer">
-              <div>STARTSTUDY <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
+              <div>LERNOVA <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
               <p className="guest-storage-note">
                 Guest mode · Study data is stored locally in this browser and does not sync across devices.
               </p>
@@ -861,7 +937,7 @@ export default function App() {
         </main>
 
         <nav className="mobile-tab-bar" aria-label="Mobile navigation">
-          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2], NAV_ITEMS[3], NAV_ITEMS[4]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -880,7 +956,7 @@ export default function App() {
             <Timer size={17} aria-hidden="true" />
             <span>Focus</span>
           </button>
-          {[NAV_ITEMS[3], NAV_ITEMS[4]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[5], NAV_ITEMS[6]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
