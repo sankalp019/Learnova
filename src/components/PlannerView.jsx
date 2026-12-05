@@ -8,9 +8,9 @@ const TODAY = () => {
 }
 const makeId = () => `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
-export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
+export default function PlannerView({ tasks, onTasksChange, onAddSession, subjects = [] }) {
   const [title, setTitle] = useState('')
-  const [type, setType] = useState('assignment')
+  const [type, setType] = useState('assignment')\n  const [subjectId, setSubjectId] = useState('')\n  const [topicId, setTopicId] = useState('')
   const [dueDate, setDueDate] = useState(TODAY())
   const [estimatedMinutes, setEstimatedMinutes] = useState(45)
   const [priority, setPriority] = useState('normal')
@@ -130,6 +130,8 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
                   <option value="assignment">Assignment</option><option value="learning">Learn a topic</option><option value="practice">Skill practice</option><option value="revision">Revision</option>
                 </select>
               </label>
+              <label className="form-group"><span className="form-label">Subject</span><select className="form-select" value={subjectId} onChange={event => { setSubjectId(event.target.value); setTopicId('') }}><option value="">Unassigned</option>{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
+              <label className="form-group"><span className="form-label">Topic</span><select className="form-select" value={topicId} onChange={event => setTopicId(event.target.value)} disabled={!subjects.some(subject => subject.id === subjectId)}><option value="">No specific topic</option>{(subjects.find(subject => subject.id === subjectId)?.topics || []).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></label>
               <label className="form-group"><span className="form-label">Due date (optional)</span><input className="form-input" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} /></label>
               <label className="form-group"><span className="form-label">Estimated effort</span><select className="form-select" value={estimatedMinutes} onChange={event => setEstimatedMinutes(Number(event.target.value))}>{[15,25,30,45,60,90,120,180].map(value => <option key={value} value={value}>{value} minutes</option>)}</select></label>
               <label className="form-group"><span className="form-label">Importance</span><select className="form-select" value={priority} onChange={event => setPriority(event.target.value)}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
@@ -154,7 +156,7 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
           <div className="planner-task-items">
             {safeTasks.map(task => (
               <article className={`planner-task-row ${task.status === 'done' ? 'is-done' : ''}`} key={task.id}>
-                <div className="planner-task-main"><span className={`planner-task-type type-${task.type}`}>{task.type}</span><strong>{task.title}</strong><span className="planner-task-meta">{task.remainingMinutes} min left · {task.dueDate ? `Due ${task.dueDate}` : 'No due date'} · {task.priority} priority</span></div>
+                <div className="planner-task-main"><span className={`planner-task-type type-${task.type}`}>{task.type}</span><strong>{task.title}</strong><span className="planner-task-meta">{subjects.find(subject => subject.id === task.subjectId)?.name || 'Unassigned'}{task.topicId ? ` · ${subjects.find(subject => subject.id === task.subjectId)?.topics?.find(topic => topic.id === task.topicId)?.name || 'Topic'}` : ''} · {task.remainingMinutes} min left · {task.dueDate ? `Due ${task.dueDate}` : 'No due date'} · {task.priority} priority</span></div>
                 <div className="planner-task-actions">
                   {task.status !== 'done' ? <>
                     <input className="planner-progress-input" type="number" min="1" max={task.remainingMinutes} placeholder="Min" aria-label={`Minutes completed on ${task.title}`} value={progressInputs[task.id] ?? ''} onChange={event => setProgressInputs(current => ({ ...current, [task.id]: event.target.value }))} />
