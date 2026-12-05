@@ -21,7 +21,7 @@ import SessionsView from './SessionsView'
 import ProgressView from './ProgressView'
 import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
-import FocusModeOverlay from './components/FocusModeOverlay'
+import FocusModeOverlay from './components/FocusModeOverlay'\nimport PlannerView from './components/PlannerView'\nimport { normalizeTasks } from './utils/learningTasks'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
 import {
@@ -35,7 +35,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'today', label: 'Home', icon: House, href: '#today' },
-  { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },
+  { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },\n  { id: 'planner', label: 'Plan', icon: ClipboardList, href: '#planner' },
   { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
   { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
   { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
@@ -101,7 +101,7 @@ function setPageTitle(title) {
 
 export default function App() {
   const [today] = useState(todayKey)
-  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
+  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)\n  const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
   const [showCompleted, setShowCompleted] = useState(true)
   const [activeView, setActiveView] = useState('today')
   const [focusSessionId, setFocusSessionId] = useState(null)
@@ -799,6 +799,23 @@ export default function App() {
                     onEnterFocus={openFocusMode}
                     historySummary={historySummary}
                     onPlanClick={jumpToPlanner}
+                  />
+                </motion.div>
+              )}
+
+
+              {activeView === 'planner' && (
+                <motion.div
+                  key="planner"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <PlannerView
+                    tasks={normalizeTasks(tasks)}
+                    onTasksChange={setTasks}
+                    onAddSession={handleAdd}
                   />
                 </motion.div>
               )}
