@@ -144,3 +144,22 @@ test('summarizeStudyHistory uses live overrides before localStorage flushes', ()
   assert.equal(summary.currentStreak, 1)
   assert.equal(summary.topSubjects[0].subject, 'Algorithms')
 })
+
+test('study history uses actual focused minutes when a session ends early', () => {
+  const now = new Date(2026, 11, 5, 14, 0, 0)
+  const today = formatDateKey(now)
+  const storage = createMemoryStorage({})
+  const summary = summarizeStudyHistory({
+    days: 1,
+    now,
+    storage,
+    overrides: {
+      [today]: [
+        { id: 'early', subject: 'Algorithms', duration: 25, focusedMinutes: 12, status: 'completed' },
+      ],
+    },
+  })
+  assert.equal(summary.totalFocusedMinutes, 12)
+  assert.equal(summary.dailyActivity[0].focusedMinutes, 12)
+  assert.equal(summary.topSubjects[0].focusedMinutes, 12)
+})
