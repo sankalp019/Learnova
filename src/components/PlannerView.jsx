@@ -18,7 +18,7 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
   const [availableMinutes, setAvailableMinutes] = useState(120)
   const [energyLevel, setEnergyLevel] = useState('medium')
   const [plan, setPlan] = useState(null)
-  const [showRecovery, setShowRecovery] = useState(false)
+  const [showRecovery, setShowRecovery] = useState(false)\n  const [planQueued, setPlanQueued] = useState(false)
 
   const safeTasks = useMemo(() => normalizeTasks(tasks), [tasks])
   const openTasks = safeTasks.filter(task => task.status !== 'done')
@@ -152,7 +152,7 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
       </section>
 
       {plan && <section className="desk-panel planner-results">
-        <div className="panel-top-row"><div><p className="page-subtitle">{showRecovery ? 'Recovery proposal' : 'Today's proposed schedule'}</p><h2>{plan.focusedMinutes} min of focused work fits</h2><p className="panel-caption">{plan.plannedMinutes} min total including {plan.breakMinutes} min break · {plan.unscheduledTaskCount} task(s) need another time slot</p></div><button type="button" className="btn btn-primary" onClick={queuePlan} disabled={!plan.blocks.some(block => block.type === 'study')}>Add study blocks to Today</button></div>
+        <div className="panel-top-row"><div><p className="page-subtitle">{showRecovery ? 'Recovery proposal' : 'Today's proposed schedule'}</p><h2>{plan.focusedMinutes} min of focused work fits</h2><p className="panel-caption">{plan.plannedMinutes} min total including {plan.breakMinutes} min break · {plan.unscheduledTaskCount} task(s) need another time slot</p></div><button type="button" className="btn btn-primary" onClick={queuePlan} disabled={planQueued || !plan.blocks.some(block => block.type === 'study')}>{planQueued ? 'Added to Today' : 'Add study blocks to Today'}</button></div>
         <div className="planner-timeline">{plan.blocks.map(block => <article className={`planner-block ${block.type === 'break' ? 'is-break' : ''}`} key={block.id}><span className="planner-block-time tabular">{block.startsAtMinute}–{block.startsAtMinute + block.duration}m</span><div><strong>{block.title}</strong><span>{block.type === 'break' ? 'Rest and reset' : `${block.duration} min · ${block.taskType}`}</span></div><span className="planner-block-duration">{block.duration}m</span></article>)}</div>
         {plan.unscheduled.length > 0 && <div className="planner-unscheduled"><strong>Not scheduled today</strong>{plan.unscheduled.map(item => <p key={item.taskId}>{item.title} · {item.remainingMinutes} min remaining</p>)}</div>}
         <p className="planner-footnote">This is a proposal, not an automatic commitment. Your existing tasks are not changed when you generate or queue this plan.</p>
