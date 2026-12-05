@@ -54,7 +54,7 @@ The MVP focuses on the essential study-session workflow.
 
 The following features were intentionally excluded:
 - User authentication
-- AI study assistant
+- Learning-path and practice improvements
 - Social features
 - Leaderboards
 - Push notifications

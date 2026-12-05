@@ -1,44 +1,45 @@
-# Product feature checklist
+# Learnova product checklist
 
-## Available in the current feature branch
+## Working in the current repository
 
 | Capability | Status | Notes |
 |---|---|---|
-| Guest workspace and responsive navigation | Done | No account required. |
-| Focus sessions | Done | Start, pause, resume, reset and complete. |
-| Focus mode | Done | Dedicated distraction-reduced timer view. |
-| Session queue and subtasks | Done | Local browser storage. |
-| Study history | Done | 30-day activity and consistency summaries. |
-| AI Coach | Existing | Plan, breakdown and insights; requires server-side Gemini configuration. |
-| Workload task capture | Done | Assignments, learning, practice and revision tasks. |
-| Due date, effort, priority and energy demand | Done | Inputs used by the planner. |
-| Manual task progress logging | Done | Remaining effort decreases as work is logged. |
-| Adaptive daily plan preview | Done | Deterministic priority, urgency, capacity and energy-fit scoring. |
-| Break allocation and unscheduled-work list | Done | Plan stays within the available-time budget. |
-| Manual recovery plan | Done | Rebuilds from remaining task effort when the user asks. |
-| Timer-to-task progress | Done | Completed focus time from plan-created sessions updates linked task effort; persisted credit prevents duplicate progress after reset. |
-| Permanent subject and topic library | Done | Custom subjects/topics stored locally and linkable to tasks. |
+| Guest-first workspace | Done | No account required; data stays in this browser. |
+| Responsive landing page and workspace navigation | Done | Separate introduction and learning workspace. |
+| Focus sessions | Done | Start, pause, resume, reset, complete and fullscreen focus mode. |
+| Session queue and subtasks | Done | Sessions can be created manually or from planned workload blocks. |
+| Study history | Done | Daily activity, consistency, streaks and subject breakdowns. |
+| Workload capture | Done | Assignments, learning, practice and revision tasks. |
+| Workload metadata | Done | Due date, estimated and remaining effort, importance and energy demand. |
+| Deterministic daily planner | Done | Respects available time, urgency, importance, effort and energy fit. |
+| Breaks and unscheduled-work reporting | Done | The plan shows what fits and what must wait. |
+| Manual recovery planning | Done | Rebuilds a proposal from remaining task effort. |
+| Timer-to-task progress | Done | Completed focus time updates linked task effort without duplicate credit. |
+| Subject and topic library | Done | Custom subjects and topics can be linked to workload tasks. |
+| Starter subject libraries | Done | Curated starting structures for common learning areas. |
+| Subject-library import/export | Done | JSON portability includes topics and recall cards. |
+| Active-recall practice | Done | Learners create prompts, reveal answers and self-rate recall. |
+| Spaced review | Done | Review intervals adapt to self-ratings (1/2/4/7/14 days). |
+| Topic recall evidence | Done | Self-reported confidence is separate from study time. |
 
 ## Not implemented yet
 
-| Capability | Status | Why it is deferred |
+| Capability | Status | Boundary |
 |---|---|---|
-| Automatic missed-session detection and rescheduling | Not built | Requires schedule state and explicit recovery rules. |
-| Automatic reflow after overruns or changing availability | Not built | Current recovery is user-triggered. |
-| Multi-day workload balancing | Not built | Current plan is for one day at a time. |
-| Curated subject/topic starter libraries | Not built | Custom library comes first. |
-| Active recall prompts and practice sessions | Not built | Practice page remains an overview. |
-| Spaced repetition | Not built | Requires practice evidence and revision history. |
-| Evidence-based topic mastery | Not built | Time spent is not treated as mastery. |
-| AI task capture using natural language | Not built | Existing Coach does not yet use the task/library model. |
-| AI-assisted task estimates and recovery explanations | Not built | Deterministic planner remains the source of truth. |
-| Authentication, database and cloud sync | Not built | Guest/local-first workflow remains. |
-| Calendar and notifications | Not built | Deferred until core planning is validated. |
+| Multi-day workload balancing | Not built | Current planner proposes one day at a time. |
+| Automatic missed-session detection | Not built | Recovery is initiated by the learner. |
+| Automatic reflow after overruns | Not built | Existing commitments are not silently changed. |
+| Full-workspace backup/restore | Not built | JSON portability currently covers the subject library and recall cards. |
+| Authentication and cloud sync | Not built | Guest data remains local to one browser/device. |
+| Cross-device conflict handling | Not built | Depends on a future account and sync layer. |
+| Objective mastery assessment | Not built | Recall confidence is self-rated, not a verified test score. |
+| Curated syllabus-specific content | Not built | Starter sets are topic outlines, not authoritative curricula. |
+| Calendar integrations and notifications | Not built | Deferred until core planning is validated. |
 
 ## Product rule
 
-Learnova is an adaptive learning and workload system, not a deadline tracker. Deadlines are only one input. The product must help decide what to do next, fit work into actual capacity, show what will not fit, and support recovery without silently overbooking the student.
+Learnova is a learning and mastery workspace, not a deadline tracker or timer. It helps learners structure a subject, decide what to work on next, fit work into actual capacity, practise retrieval and see honest evidence of what they can recall.
 
-## Verification status
+## Verification
 
-The planner and session-progress logic have unit tests in `src/utils/`. GitHub Actions is the source of truth for the latest automated test, lint and build results. A passing CI run does not replace end-to-end browser testing.
+The pull-request workflow runs unit tests, lint and a production build. Browser-level testing is still required for end-to-end confidence.

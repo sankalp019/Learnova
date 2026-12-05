@@ -1,45 +1,46 @@
 # Learnova
 
-> An adaptive learning and mastery workspace that helps learners plan realistically, practise deliberately, and retain what they understand.
+> An adaptive learning and mastery workspace that helps learners organise knowledge, plan realistically, practise deliberately and retain what they understand.
 
 **Live app:** https://learnova-workspace.vercel.app
 
-Learnova is built around a simple distinction: time spent studying is not the same as learning. The product combines workload planning, subject and topic structure, focused execution, active recall, spaced review, and progress evidence in one workspace.
+Learnova connects subject structure, workload planning, focused execution, active recall, spaced review and honest progress evidence.
 
 ## Product loop
 
-1. Capture assignments, learning goals, practice, and revision as structured tasks.
-2. Organise work by subject and topic.
-3. Estimate remaining effort, due dates, importance, and energy demand.
-4. Generate a daily plan that respects available time, includes breaks, and exposes work that will not fit.
+1. Organise learning into subjects and topics.
+2. Capture assignments, learning goals, practice and revision as structured tasks.
+3. Estimate remaining effort, due dates, importance and energy demand.
+4. Generate a daily plan that respects available time, includes breaks and exposes work that will not fit.
 5. Execute planned blocks with focus sessions and record actual progress.
-6. Rebuild the remaining plan when priorities or capacity change.
+6. Rebuild a plan when priorities or capacity change.
 7. Practise recall and schedule future reviews to strengthen retention.
 
 ## Current capabilities
 
-- Guest-first workspace with responsive desktop and mobile navigation.
-- Focus sessions with start, pause, resume, reset, completion, and a distraction-reduced focus view.
-- Session queue, subtasks, and 30-day study history.
-- Workload task capture for assignments, learning, practice, and revision.
-- Task metadata for due date, estimated and remaining effort, importance, and energy demand.
-- Deterministic daily planning with capacity limits, priority and urgency scoring, break allocation, and an unscheduled-work list.
+- Guest-first workspace with responsive landing page and desktop/mobile navigation.
+- Focus sessions with start, pause, resume, reset, completion and a distraction-reduced focus view.
+- Session queue, subtasks and 30-day study history.
+- Workload capture for assignments, learning, practice and revision.
+- Task metadata for due date, estimated and remaining effort, importance and energy demand.
+- Deterministic daily planning with capacity limits, priority and urgency scoring, break allocation and an unscheduled-work list.
 - User-triggered recovery planning from remaining task effort.
-- Subject and topic library with task relationships.
+- Subject and topic library with curated starter sets and task relationships.
+- JSON import/export for the subject library, topics and recall cards.
 - Practice prompts with self-rated recall and spaced-review intervals.
-- Topic-level recall evidence, clearly distinguished from objective mastery.
+- Topic-level recall evidence, clearly distinguished from time spent.
 
 ## Important boundaries
 
-Learnova is still an evolving product. The current planner is daily and recovery is user-triggered; it does not yet automatically detect missed sessions, rebalance multiple days, or reflow a plan after every overrun. Practice confidence is self-reported and is not an objective mastery score. Authentication and cloud sync are not implemented; guest data remains in the browser on the current device.
+The planner is currently daily. Automatic missed-session detection, multi-day balancing and automatic reflow are not implemented. Recall confidence is self-reported and is not an objective mastery score. Subject-library JSON portability is available; full-workspace backup/restore is not yet implemented. Authentication and cloud sync are not implemented, so guest data remains in the current browser and device.
 
-The scheduler is deterministic and explainable. It makes planning decisions from visible task priorities, remaining effort, due dates, capacity, and energy fit.
+The scheduler is deterministic and explainable. It makes planning decisions from visible task priorities, remaining effort, due dates, capacity and energy fit.
 
 ## Technology
 
 - React 19 and Vite
 - JavaScript ES modules
-- Vanilla CSS and Geist typography
+- CSS with Geist typography
 - Browser local storage for guest persistence
 - Node test runner and Oxlint
 - Vercel deployment
@@ -69,4 +70,4 @@ The browser storage keys retain the historical `startstudy-` prefix so existing 
 
 ## Product principle
 
-Learnova is an adaptive learning and mastery platform—not merely a deadline tracker or timer. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.
+Learnova is an adaptive learning and mastery platform—not merely a deadline tracker or timer. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters and build lasting understanding without pretending that minutes alone prove mastery.
