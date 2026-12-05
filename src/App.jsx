@@ -86,7 +86,7 @@ function formatClock(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const DEFAULT_TITLE = 'Learnova — Beat Procrastination'
+const DEFAULT_TITLE = 'Learnova — Learning Workspace'
 const EMPTY_SESSIONS = []
 const DAILY_GOAL_MINUTES = 120
 
@@ -844,6 +844,7 @@ export default function App() {
                 >
                   <PlannerView
                     tasks={normalizeTasks(tasks)}
+                    subjects={subjects}
                     onTasksChange={setTasks}
                     onAddSession={handleAdd}
                   />
