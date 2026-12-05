@@ -1,8 +1,6 @@
-// ProgressView.jsx – Mastery & Activity workspace: real 30-day focus, consistency, streaks & AI insights
-import { useMemo, useState } from 'react'
+// ProgressView.jsx – Mastery & Activity workspace: real 30-day focus, consistency, streaks
+import { useMemo } from 'react'
 import { summarizeStudyHistory } from './utils/studyHistory'
-import { buildHistorySummary, requestStudyInsights } from './utils/coachClient'
-import { SparklesIcon, AlertCircleIcon, PlusIcon } from './Icons'
 
 function formatFocusedTotal(minutes) {
   if (minutes < 60) return `${minutes}m`
@@ -19,8 +17,6 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
     }),
     [today, sessions]
   )
-
-  const historySummary = useMemo(() => buildHistorySummary(history), [history])
 
   const topicRecall = useMemo(() => subjects.flatMap(subject => (
     (subject.topics || []).map(topic => {
@@ -42,10 +38,6 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
 
 
 
-  const [insights, setInsights] = useState(null)
-  const [loadingInsights, setLoadingInsights] = useState(false)
-  const [insightsError, setInsightsError] = useState('')
-
   const maxDayMinutes = useMemo(
     () => Math.max(1, ...history.dailyActivity.map(d => d.focusedMinutes)),
     [history.dailyActivity]
@@ -58,20 +50,6 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
 
   const todayFocusedMinutes = history.dailyActivity[history.dailyActivity.length - 1]?.focusedMinutes ?? 0
 
-  async function handleFetchInsights() {
-    if (loadingInsights) return
-    setLoadingInsights(true)
-    setInsightsError('')
-    try {
-      const res = await requestStudyInsights({ historySummary })
-      setInsights(res.data)
-    } catch (err) {
-      setInsightsError(err.message || 'Could not load AI Coach insights.')
-    } finally {
-      setLoadingInsights(false)
-    }
-  }
-
   return (
     <div className="progress-view">
       <section className="page-header">
@@ -79,15 +57,6 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
           <p className="page-subtitle">Last 30 days · Study activity &amp; consistency</p>
           <h1>Mastery</h1>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleFetchInsights}
-          disabled={loadingInsights}
-        >
-          <SparklesIcon size={13} />
-          <span>{loadingInsights ? 'Analyzing history...' : insights ? 'Refresh AI Insights' : 'Get AI Insights'}</span>
-        </button>
       </section>
 
       <div className="mastery-honest-note" role="note">
@@ -95,60 +64,6 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
         streaks, and session completion rates. Studying for a set number of minutes does not by itself prove topic
         mastery—recall and knowledge-gap tracking will live in Practice once implemented.
       </div>
-
-      {(insights || insightsError) && (
-        <section className="desk-panel coach-insights-panel" aria-label="AI Coach Insights">
-          <div className="panel-top-row">
-            <div>
-              <span className="coach-kicker">
-                <SparklesIcon size={11} /> AI Coach Analysis
-              </span>
-              {insights && <h2 className="insights-headline">{insights.headline}</h2>}
-            </div>
-            {insights && (
-              <span className="insights-duration-pill tabular">
-                Recommended: {insights.recommendedDuration} min
-              </span>
-            )}
-          </div>
-
-          {insightsError ? (
-            <div className="form-error" role="alert" style={{ marginTop: 8 }}>
-              <AlertCircleIcon size={14} />
-              <span>{insightsError}</span>
-            </div>
-          ) : (
-            <>
-              <ul className="insights-observations">
-                {insights.observations.map((obs, idx) => (
-                  <li key={idx}>{obs}</li>
-                ))}
-              </ul>
-              <div className="insights-next-action">
-                <div>
-                  <span className="insights-next-label">Next action</span>
-                  <p>{insights.nextAction}</p>
-                </div>
-                {onAddRecommended && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-xs"
-                    onClick={() =>
-                      onAddRecommended({
-                        subject: insights.nextAction.slice(0, 80),
-                        duration: insights.recommendedDuration,
-                      })
-                    }
-                  >
-                    <PlusIcon size={12} />
-                    <span>Queue {insights.recommendedDuration}m</span>
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </section>
-      )}
 
       <section className="progress-metrics-grid" aria-label="Study activity statistics">
         <article className="desk-stat-card">
@@ -313,7 +228,7 @@ export default function ProgressView({ sessions, today, onAddRecommended, subjec
           <h2>Knowledge gaps</h2>
           <p className="panel-caption">Topics needing targeted follow-up</p>
           <p className="empty-inline">
-            No knowledge gaps flagged yet. Use AI Insights above to review completion patterns across your study history.
+            No knowledge gaps flagged yet. Add recall cards in Practice and review them to identify topics that need follow-up.
           </p>
         </section>
       </div>
