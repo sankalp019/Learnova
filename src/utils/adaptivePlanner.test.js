@@ -102,3 +102,13 @@ test('invalid or negative budgets produce an empty plan without throwing', () =>
   assert.equal(result.blocks.length, 0)
   assert.equal(result.unscheduled.length, 1)
 })
+
+test('short remaining effort is still schedulable instead of disappearing', () => {
+  const result = buildAdaptivePlan({
+    tasks: [task({ estimatedMinutes: 25, remainingMinutes: 3 })],
+    availableMinutes: 5,
+    date: today,
+  })
+  assert.equal(result.focusedMinutes, 3)
+  assert.equal(result.unscheduled.length, 0)
+})
