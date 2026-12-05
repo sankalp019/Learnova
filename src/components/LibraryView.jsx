@@ -41,8 +41,6 @@ export default function LibraryView({ subjects = [], onChange }) {
       : subject))
   }
 
-  const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId)
-
   return (
     <div className="library-view">
       <section className="page-header">
