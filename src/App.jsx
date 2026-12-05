@@ -22,7 +22,9 @@ import SessionsView from './SessionsView'
 import ProgressView from './ProgressView'
 import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
-import FocusModeOverlay from './components/FocusModeOverlay'\nimport PlannerView from './components/PlannerView'\nimport { normalizeTasks } from './utils/learningTasks'
+import FocusModeOverlay from './components/FocusModeOverlay'
+import PlannerView from './components/PlannerView'
+import { normalizeTasks } from './utils/learningTasks'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
 import {
@@ -36,7 +38,8 @@ import {
 
 const NAV_ITEMS = [
   { id: 'today', label: 'Home', icon: House, href: '#today' },
-  { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },\n  { id: 'planner', label: 'Plan', icon: ClipboardList, href: '#planner' },
+  { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },
+  { id: 'planner', label: 'Plan', icon: ClipboardList, href: '#planner' },
   { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
   { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
   { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
@@ -102,7 +105,8 @@ function setPageTitle(title) {
 
 export default function App() {
   const [today] = useState(todayKey)
-  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)\n  const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
+  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
+  const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
   const [showCompleted, setShowCompleted] = useState(true)
   const [activeView, setActiveView] = useState('today')
   const [focusSessionId, setFocusSessionId] = useState(null)
@@ -144,7 +148,8 @@ export default function App() {
       status: 'pending',
       createdAt: Date.now(),
       completedAt: null,
-      ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),\n      ...(typeof taskId === 'string' ? { taskId } : {}),
+      ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),
+      ...(typeof taskId === 'string' ? { taskId } : {}),
     }
     setSessions(prev => [newSession, ...prev])
   }, [setSessions])
