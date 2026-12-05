@@ -48,7 +48,7 @@ export function buildAdaptivePlan({
   const safeMaxBlock = Math.max(MIN_BLOCK_MINUTES, Math.min(MAX_BLOCK_MINUTES, Math.floor(maxBlockMinutes) || MAX_BLOCK_MINUTES))
   const safeBreak = Math.max(0, Math.min(20, Math.floor(breakMinutes) || 0))
   const normalized = normalizeTasks(tasks)
-    .filter(task => task.status !== 'done' && getTaskRemainingMinutes(task) >= MIN_BLOCK_MINUTES)
+    .filter(task => task.status !== 'done' && getTaskRemainingMinutes(task) > 0)
   const ordered = sortTasks(normalized, date, energyLevel)
 
   const remaining = new Map(ordered.map(task => [task.id, getTaskRemainingMinutes(task)]))
@@ -58,10 +58,10 @@ export function buildAdaptivePlan({
   let focusSinceBreak = 0
 
   for (const task of ordered) {
-    while ((remaining.get(task.id) || 0) >= MIN_BLOCK_MINUTES) {
+    while ((remaining.get(task.id) || 0) > 0) {
       const needsBreak = focusSinceBreak >= safeMaxBlock
       if (needsBreak) {
-        if (elapsedMinutes + safeBreak + MIN_BLOCK_MINUTES > budget) break
+        if (elapsedMinutes + safeBreak + Math.min(MIN_BLOCK_MINUTES, remaining.get(task.id) || 0) > budget) break
         if (safeBreak > 0) {
           blocks.push({
             id: `break-${blocks.length + 1}`,
@@ -82,7 +82,7 @@ export function buildAdaptivePlan({
         safeMaxBlock,
         timeLeft
       )
-      if (duration < MIN_BLOCK_MINUTES) break
+      if (duration <= 0) break
 
       blocks.push({
         id: `block-${blocks.length + 1}`,
