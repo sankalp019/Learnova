@@ -1,6 +1,15 @@
-// SessionCard.jsx – Individual study session card with live timer and status
-import { useEffect, useRef } from 'react'
-import { PlayIcon, PauseIcon, CheckIcon, TrashIcon } from './Icons'
+// SessionCard.jsx – Individual study session card with live timer, AI breakdown, and Focus Mode
+import { useState } from 'react'
+import {
+  PlayIcon,
+  PauseIcon,
+  CheckIcon,
+  TrashIcon,
+  ResetIcon,
+  SparklesIcon,
+  MaximizeIcon,
+} from './Icons'
+import { requestSessionBreakdown } from './utils/coachClient'
 
 function formatTime(seconds) {
   if (seconds <= 0) return '00:00'
@@ -26,21 +35,20 @@ function StatusBadge({ status }) {
   )
 }
 
-export default function SessionCard({ session, onTick, onToggleTimer, onComplete, onDelete }) {
-  const intervalRef = useRef(null)
-
-  // Drive the countdown via setInterval when running.
-  // Preserves exact timer behavior without re-render resets.
-  useEffect(() => {
-    if (session.status === 'running') {
-      intervalRef.current = setInterval(() => {
-        onTick(session.id)
-      }, 1000)
-    } else {
-      clearInterval(intervalRef.current)
-    }
-    return () => clearInterval(intervalRef.current)
-  }, [session.status, session.id, onTick])
+export default function SessionCard({
+  session,
+  onToggleTimer,
+  onReset,
+  onComplete,
+  onDelete,
+  onToggleSubtask,
+  onUpdateSubtasks,
+  onEnterFocus,
+  historySummary,
+  spotlight = false,
+}) {
+  const [breakingDown, setBreakingDown] = useState(false)
+  const [coachError, setCoachError] = useState('')
 
   const isCompleted = session.status === 'completed'
   const isRunning   = session.status === 'running'
@@ -54,9 +62,36 @@ export default function SessionCard({ session, onTick, onToggleTimer, onComplete
     ? 100
     : Math.min(100, Math.max(0, Math.round((elapsedSeconds / totalSeconds) * 100)))
 
+  const subtasks = Array.isArray(session.subtasks) ? session.subtasks : []
+
+  async function handleBreakdown() {
+    if (breakingDown || !onUpdateSubtasks) return
+    setBreakingDown(true)
+    setCoachError('')
+    try {
+      const result = await requestSessionBreakdown({
+        subject: session.subject,
+        targetMinutes: session.duration,
+        historySummary,
+      })
+      const items = (result.data?.subtasks || []).map((text, idx) => ({
+        id: `sub-${Date.now().toString(36)}-${idx}`,
+        text,
+        done: false,
+      }))
+      if (items.length > 0) {
+        onUpdateSubtasks(session.id, items)
+      }
+    } catch (err) {
+      setCoachError(err.message || 'Could not generate steps.')
+    } finally {
+      setBreakingDown(false)
+    }
+  }
+
   return (
     <div
-      className={`session-card ${isRunning ? 'running' : ''} ${isPaused ? 'paused' : ''} ${isCompleted ? 'completed' : ''}`}
+      className={`session-card ${isRunning ? 'running' : ''} ${isPaused ? 'paused' : ''} ${isCompleted ? 'completed' : ''} ${spotlight ? 'spotlight' : ''}`}
     >
       {/* Subject and metadata */}
       <div className="session-subject-col">
@@ -77,6 +112,29 @@ export default function SessionCard({ session, onTick, onToggleTimer, onComplete
             <span className="meta-item progress-text">{progressPercent}% elapsed</span>
           )}
         </div>
+
+        {subtasks.length > 0 && (
+          <ul className="subtask-list" aria-label="Session subtasks">
+            {subtasks.map(task => (
+              <li key={task.id} className={`subtask-item ${task.done ? 'done' : ''}`}>
+                <label className="subtask-label">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(task.done)}
+                    disabled={!onToggleSubtask}
+                    onChange={() => onToggleSubtask?.(session.id, task.id)}
+                  />
+                  <span>{task.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+        {coachError && (
+          <p className="card-inline-error" role="alert">
+            {coachError}
+          </p>
+        )}
       </div>
 
       {/* Countdown Timer */}
@@ -115,6 +173,18 @@ export default function SessionCard({ session, onTick, onToggleTimer, onComplete
               )}
             </button>
 
+            {!isCompleted && (isRunning || isPaused || timeLeft < totalSeconds) && (
+              <button
+                type="button"
+                className="btn btn-control btn-reset"
+                onClick={() => onReset(session.id)}
+                title="Reset timer"
+                aria-label="Reset timer"
+              >
+                <ResetIcon size={14} />
+              </button>
+            )}
+
             <button
               type="button"
               className="btn btn-control btn-complete"
@@ -124,6 +194,31 @@ export default function SessionCard({ session, onTick, onToggleTimer, onComplete
             >
               <CheckIcon size={14} />
             </button>
+
+            {onUpdateSubtasks && (
+              <button
+                type="button"
+                className="btn btn-control btn-coach-mini"
+                onClick={handleBreakdown}
+                disabled={breakingDown}
+                title={subtasks.length > 0 ? 'Regenerate AI steps' : 'Break down with AI Coach'}
+                aria-label={subtasks.length > 0 ? 'Regenerate AI steps' : 'Break down with AI Coach'}
+              >
+                <SparklesIcon size={13} />
+              </button>
+            )}
+
+            {onEnterFocus && (
+              <button
+                type="button"
+                className="btn btn-control btn-focus-mini"
+                onClick={() => onEnterFocus(session.id)}
+                title="Open in Focus Mode"
+                aria-label="Open in Focus Mode"
+              >
+                <MaximizeIcon size={13} />
+              </button>
+            )}
 
             <button
               type="button"
