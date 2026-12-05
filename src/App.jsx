@@ -1,5 +1,5 @@
 // App.jsx – StartStudy Workspace
-import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   BookOpenText,
@@ -25,7 +25,7 @@ import PracticeView from './components/PracticeView'
 import FocusModeOverlay from './components/FocusModeOverlay'
 import PlannerView from './components/PlannerView'
 import LibraryView from './components/LibraryView'
-import { normalizeTasks } from './utils/learningTasks'
+import { normalizeTasks, updateTaskProgress } from './utils/learningTasks'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
 import {
@@ -109,7 +109,7 @@ export default function App() {
   const [today] = useState(todayKey)
   const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
   const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
-  const [subjects, setSubjects] = useLocalStorage('startstudy-subject-library', [])
+  const [subjects, setSubjects] = useLocalStorage('startstudy-subject-library', [])\n  const appliedTaskProgressRef = useRef(new Set())
   const [showCompleted, setShowCompleted] = useState(true)
   const [activeView, setActiveView] = useState('today')
   const [focusSessionId, setFocusSessionId] = useState(null)
@@ -156,6 +156,17 @@ export default function App() {
     }
     setSessions(prev => [newSession, ...prev])
   }, [setSessions])
+
+
+  const applyLinkedTaskProgress = useCallback((session, focusedMinutes) => {
+    if (!session?.taskId || appliedTaskProgressRef.current.has(session.id)) return
+    const minutes = Math.max(0, Math.floor(focusedMinutes))
+    if (minutes <= 0) return
+    appliedTaskProgressRef.current.add(session.id)
+    setTasks(prev => normalizeTasks(prev).map(task => (
+      task.id === session.taskId ? updateTaskProgress(task, minutes) : task
+    )))
+  }, [setTasks])
 
   const handleTick = useCallback((id) => {
     const now = Date.now()
