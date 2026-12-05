@@ -862,6 +862,7 @@ export default function App() {
                   <ProgressView
                     sessions={sessions}
                     today={today}
+                    subjects={subjects}
                     onAddRecommended={(rec) => {
                       handleAdd(rec)
                       setActiveView('today')
