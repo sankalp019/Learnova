@@ -1,5 +1,6 @@
 // App.jsx – StartStudy Workspace
 import { useState, useCallback, useEffect, useMemo } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   BookOpenText,
@@ -900,6 +901,8 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
+
+      <Analytics />
     </MotionConfig>
   )
 }
