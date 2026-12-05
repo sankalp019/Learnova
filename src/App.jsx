@@ -1,4 +1,4 @@
-// App.jsx – Lernova Workspace
+// App.jsx – Learnova Workspace
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
@@ -90,7 +90,7 @@ function formatClock(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const DEFAULT_TITLE = 'Lernova — Beat Procrastination'
+const DEFAULT_TITLE = 'Learnova — Beat Procrastination'
 const EMPTY_SESSIONS = []
 const DAILY_GOAL_MINUTES = 120
 
@@ -145,7 +145,7 @@ export default function App() {
   useEffect(() => {
     setPageTitle(
       runningSession
-        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — Lernova`
+        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — Learnova`
         : DEFAULT_TITLE
     )
     return () => setPageTitle(DEFAULT_TITLE)
@@ -366,14 +366,14 @@ export default function App() {
           <a
             className="brand-lockup"
             href="#today"
-            aria-label="Lernova home"
+            aria-label="Learnova home"
             onClick={(e) => {
               e.preventDefault()
               setActiveView('today')
             }}
           >
             <span className="brand-mark"><LogoIcon size={22} /></span>
-            <strong>Lernova</strong>
+            <strong>Learnova</strong>
           </a>
 
           <nav className="side-nav" aria-label="Main navigation">
