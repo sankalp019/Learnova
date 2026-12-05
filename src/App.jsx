@@ -116,7 +116,7 @@ export default function App() {
   const [today] = useState(todayKey)
   const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
   const sessionsRef = useRef(sessions)
-  sessionsRef.current = sessions
+  useEffect(() => { sessionsRef.current = sessions }, [sessions])
   const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
   const [subjects, setSubjects] = useLocalStorage('startstudy-subject-library', [])
   const appliedTaskProgressRef = useRef(new Set())
