@@ -11,6 +11,7 @@ import {
   Target,
   Timer,
   Check,
+  ClipboardList,
 } from 'lucide-react'
 import { useLocalStorage } from './useLocalStorage'
 import { normalizeSubtasks, summarizeStudyHistory } from './utils/studyHistory'
@@ -878,7 +879,7 @@ export default function App() {
         </main>
 
         <nav className="mobile-tab-bar" aria-label="Mobile navigation">
-          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2], NAV_ITEMS[3]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -897,7 +898,7 @@ export default function App() {
             <Timer size={17} aria-hidden="true" />
             <span>Focus</span>
           </button>
-          {[NAV_ITEMS[3], NAV_ITEMS[4]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[4], NAV_ITEMS[5]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
