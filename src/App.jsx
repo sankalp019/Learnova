@@ -170,6 +170,8 @@ export default function App() {
 
   const handleTick = useCallback((id) => {
     const now = Date.now()
+    const target = sessions.find(session => session.id === id && session.status === 'running')
+    if (target && computeRemaining(target, now) <= 0) applyLinkedTaskProgress(target, target.duration)
     setSessions(prev => {
       let changed = false
       const next = prev.map(s => {
@@ -185,7 +187,7 @@ export default function App() {
       })
       return changed ? next : prev
     })
-  }, [setSessions])
+  }, [sessions, setSessions, applyLinkedTaskProgress])
 
   const runningId = runningSession?.id ?? null
 
@@ -242,10 +244,16 @@ export default function App() {
 
   const handleComplete = useCallback((id) => {
     const now = Date.now()
+    const target = sessions.find(session => session.id === id)
+    if (target) {
+      const remaining = target.status === 'running' ? computeRemaining(target, now) : (target.remaining ?? target.duration * 60)
+      applyLinkedTaskProgress(target, (target.duration * 60 - remaining) / 60)
+    }
     setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now) : s)))
-  }, [setSessions])
+  }, [sessions, setSessions, applyLinkedTaskProgress])
 
   const handleReset = useCallback((id) => {
+    appliedTaskProgressRef.current.delete(id)
     setSessions(prev => prev.map(s => (
       s.id === id
         ? { ...s, remaining: s.duration * 60, endsAt: null, status: 'pending', completedAt: null }
