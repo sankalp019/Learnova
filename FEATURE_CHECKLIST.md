@@ -37,7 +37,7 @@
 
 ## Product rule
 
-StartStudy is an adaptive learning and workload system, not a deadline tracker. Deadlines are only one input. The product must help decide what to do next, fit work into actual capacity, show what will not fit, and support recovery without silently overbooking the student.
+Lernova is an adaptive learning and workload system, not a deadline tracker. Deadlines are only one input. The product must help decide what to do next, fit work into actual capacity, show what will not fit, and support recovery without silently overbooking the student.
 
 ## Verification status
 
