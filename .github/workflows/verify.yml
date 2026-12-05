@@ -1,5 +1,5 @@
 name: Verify
-# Checks the adaptive learning branch on each update.
+# Verifies planner, practice, timer integration, lint and production build.
 
 on:
   push:
