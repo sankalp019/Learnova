@@ -20,8 +20,8 @@ function normalizePrompt(prompt) {
     reviewedAt: Number.isFinite(Number(a?.reviewedAt)) ? Number(a.reviewedAt) : Date.now(),
   })) : []
   return { id:makeId('recall'), question, answer, createdAt:Number(prompt.createdAt)||Date.now(),
-    nextReviewAt:Number.isFinite(Number(prompt.nextReviewAt)) ? Number(prompt.nextReviewAt) : null,
-    lastReviewedAt:Number.isFinite(Number(prompt.lastReviewedAt)) ? Number(prompt.lastReviewedAt) : null,
+    nextReviewAt:prompt.nextReviewAt == null ? null : (Number.isFinite(Number(prompt.nextReviewAt)) ? Number(prompt.nextReviewAt) : null),
+    lastReviewedAt:prompt.lastReviewedAt == null ? null : (Number.isFinite(Number(prompt.lastReviewedAt)) ? Number(prompt.lastReviewedAt) : null),
     reviewCount:Math.max(0,Math.floor(Number(prompt.reviewCount)||attempts.length)),
     confidenceScore:Math.max(0,Math.min(100,Math.round(Number(prompt.confidenceScore)||0))), attempts }
 }
@@ -42,19 +42,35 @@ function normalizeImport(data) {
   }).filter(Boolean)
 }
 function mergeLibrary(current, incoming) {
-  const result = current.map(s => ({ ...s, topics:Array.isArray(s.topics)?[...s.topics]:[] }))
+  const result = current.map(subject => ({
+    ...subject,
+    topics: (subject.topics || []).map(topic => ({
+      ...topic,
+      prompts: Array.isArray(topic.prompts) ? [...topic.prompts] : [],
+    })),
+  }))
   for (const subject of incoming) {
-    let target = result.find(s => s.name.toLowerCase() === subject.name.toLowerCase())
-    if (!target) { result.push(subject); continue }
+    const targetIndex = result.findIndex(item => item.name.toLowerCase() === subject.name.toLowerCase())
+    if (targetIndex === -1) {
+      result.push(subject)
+      continue
+    }
+    const target = result[targetIndex]
+    const topics = [...target.topics]
     for (const topic of subject.topics) {
-      const existing = target.topics.find(t => t.name.toLowerCase() === topic.name.toLowerCase())
-      if (!existing) { target.topics.push(topic); continue }
-      existing.prompts = Array.isArray(existing.prompts) ? existing.prompts : []
-      const known = new Set(existing.prompts.map(p => p.question.toLowerCase()))
-      for (const prompt of topic.prompts || []) {
-        if (!known.has(prompt.question.toLowerCase())) { existing.prompts.push(prompt); known.add(prompt.question.toLowerCase()) }
+      const topicIndex = topics.findIndex(item => item.name.toLowerCase() === topic.name.toLowerCase())
+      if (topicIndex === -1) {
+        topics.push(topic)
+        continue
+      }
+      const existing = topics[topicIndex]
+      const known = new Set(existing.prompts.map(prompt => prompt.question.toLowerCase()))
+      const additions = (topic.prompts || []).filter(prompt => !known.has(prompt.question.toLowerCase()))
+      if (additions.length) {
+        topics[topicIndex] = { ...existing, prompts: [...existing.prompts, ...additions] }
       }
     }
+    result[targetIndex] = { ...target, topics }
   }
   return result
 }
