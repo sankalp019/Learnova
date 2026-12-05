@@ -10,7 +10,9 @@ const makeId = () => `task-${Date.now().toString(36)}-${Math.random().toString(3
 
 export default function PlannerView({ tasks, onTasksChange, onAddSession, subjects = [] }) {
   const [title, setTitle] = useState('')
-  const [type, setType] = useState('assignment')\n  const [subjectId, setSubjectId] = useState('')\n  const [topicId, setTopicId] = useState('')
+  const [type, setType] = useState('assignment')
+  const [subjectId, setSubjectId] = useState('')
+  const [topicId, setTopicId] = useState('')
   const [dueDate, setDueDate] = useState(TODAY())
   const [estimatedMinutes, setEstimatedMinutes] = useState(45)
   const [priority, setPriority] = useState('normal')
