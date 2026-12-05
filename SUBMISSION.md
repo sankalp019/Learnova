@@ -6,13 +6,13 @@ This page is the evaluator-facing index for the product-development assignment. 
 
 **Learnova production URL:** https://learnova-workspace.vercel.app
 
-Open the link and confirm that the landing page loads and that the workspace can be entered. Verify the deployed version after each production deployment.
+The production deployment was verified as READY from GitHub `main` commit `2713e366d57f1fa742ee8a590a457a7afad8c517` on 6 December 2026. Recheck the live page in a normal browser before final upload.
 
 ## 2. GITHUB REPOSITORY
 
 **Repository:** https://github.com/sankalp019/Learnova
 
-The repository contains the application source, setup instructions, feature inventory and design/technical overview.
+The repository contains the application source, setup instructions, feature inventory, design/technical overview, submission index and usability testing workbook.
 
 ## 3. USERS / TRAFFIC DASHBOARD
 
@@ -65,12 +65,13 @@ See [design.md](./design.md) for the product design principles, visual system, a
 
 ## 8. USABILITY TESTING EVIDENCE
 
-**Status: PENDING USER TESTING.**
+**Status: PENDING REAL USER TESTING.**
 
-Add the actual evidence after conducting the assignment's required testing rounds:
-- Participant/session recordings (shared links, with consent).
-- Testing script and tasks.
-- Issue log with severity, frequency and fix status.
+Use [USABILITY-TESTING.md](./USABILITY-TESTING.md) as the two-round testing workbook. It contains the task script, observation tables, issue log, prioritisation and retest comparison. It is a blank template, not evidence that testing has already happened.
+
+After testing, attach or link:
+- Actual participant/session recordings (with consent) and anonymised notes.
+- Completed issue log with severity, frequency and fix status.
 - Commits linked to the issues fixed.
 - Round 1 vs Round 2 task results.
 - V2 release notes and final product decision.
@@ -80,7 +81,7 @@ Never invent participants, recordings, results or completed fixes.
 ## 9. RELEASE / DEPLOYMENT VERIFICATION
 
 Before final upload, verify:
-- [ ] Production link loads successfully.
+- [ ] Production link loads successfully in a normal browser.
 - [ ] Production build corresponds to the intended GitHub commit.
 - [ ] All navigation destinations work.
 - [ ] Core features can be demonstrated from a clean browser profile.
