@@ -23,6 +23,7 @@ import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
 import FocusModeOverlay from './components/FocusModeOverlay'
 import LandingPage from './LandingPage'
+import './workspace-theme.css'
 import {
   LogoIcon,
   CalendarIcon,
