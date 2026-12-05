@@ -1,0 +1,27 @@
+/*
+  Legacy CSS lives in its own cascade layer below Tailwind utilities.
+  Unlayered, its `*` reset would override every utility. Tailwind preflight
+  stays off until the legacy components are migrated.
+*/
+@layer theme, legacy, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import '../index.css' layer(legacy);
+@import '../premium.css' layer(legacy);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-background: #0d1117;
+  --color-surface: #161b24;
+  --color-foreground: #e6e9ef;
+  --color-muted-foreground: #8b95a5;
+  --color-primary: #6ea8fe;
+  --color-primary-foreground: #0d1117;
+  --color-highlight: #e9c46a;
+  --color-border: rgb(230 233 239 / 0.08);
+
+  --radius-card: 0.75rem;
+}

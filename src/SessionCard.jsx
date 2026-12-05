@@ -1,5 +1,4 @@
 // SessionCard.jsx – Individual study session card with live timer and status
-import { useEffect, useRef } from 'react'
 import { PlayIcon, PauseIcon, CheckIcon, TrashIcon } from './Icons'
 
 function formatTime(seconds) {
@@ -26,22 +25,8 @@ function StatusBadge({ status }) {
   )
 }
 
-export default function SessionCard({ session, onTick, onToggleTimer, onComplete, onDelete }) {
-  const intervalRef = useRef(null)
-
-  // Drive the countdown via setInterval when running.
-  // Preserves exact timer behavior without re-render resets.
-  useEffect(() => {
-    if (session.status === 'running') {
-      intervalRef.current = setInterval(() => {
-        onTick(session.id)
-      }, 1000)
-    } else {
-      clearInterval(intervalRef.current)
-    }
-    return () => clearInterval(intervalRef.current)
-  }, [session.status, session.id, onTick])
-
+// The countdown itself is driven by SessionsProvider so it keeps running across routes.
+export default function SessionCard({ session, onToggleTimer, onComplete, onDelete }) {
   const isCompleted = session.status === 'completed'
   const isRunning   = session.status === 'running'
   const isPaused    = session.status === 'paused'
