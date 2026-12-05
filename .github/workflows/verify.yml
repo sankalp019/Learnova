@@ -1,4 +1,5 @@
 name: Verify
+# Checks the adaptive learning branch on each update.
 
 on:
   push:
