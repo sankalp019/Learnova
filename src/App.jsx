@@ -7,7 +7,6 @@ import {
   House,
   PenLine,
   Plus,
-  Sparkles,
   Target,
   Timer,
   Check,
@@ -15,12 +14,10 @@ import {
 } from 'lucide-react'
 import { useLocalStorage } from './useLocalStorage'
 import { normalizeSubtasks, summarizeStudyHistory } from './utils/studyHistory'
-import { buildHistorySummary } from './utils/coachClient'
 import AddSessionForm from './AddSessionForm'
 import SessionCard from './SessionCard'
 import SessionsView from './SessionsView'
 import ProgressView from './ProgressView'
-import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
 import FocusModeOverlay from './components/FocusModeOverlay'
 import PlannerView from './components/PlannerView'
@@ -45,7 +42,6 @@ const NAV_ITEMS = [
   { id: 'library', label: 'Library', icon: BookOpenText, href: '#library' },
   { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
   { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
-  { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
 ]
 
 function todayKey() {
@@ -140,7 +136,6 @@ export default function App() {
     [today, sessions]
   )
 
-  const historySummary = useMemo(() => buildHistorySummary(history), [history])
 
   useEffect(() => {
     setPageTitle(
@@ -602,21 +597,13 @@ export default function App() {
                             Choose one topic and start a 25-minute block.
                           </h2>
                           <p className="focus-stage-empty-sub">
-                            Your queue is clear. Plan a single focused session on the right, or let AI Coach structure your time.
+                            Your queue is clear. Plan a focused session on the right to get started.
                           </p>
                         </div>
                         <div className="focus-stage-actions">
                           <button type="button" className="btn btn-primary" onClick={jumpToPlanner}>
                             <Plus size={15} aria-hidden="true" />
                             <span>Plan a session</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={() => setActiveView('coach')}
-                          >
-                            <Sparkles size={14} aria-hidden="true" />
-                            <span>Ask AI Coach</span>
                           </button>
                         </div>
                       </div>
@@ -657,7 +644,6 @@ export default function App() {
                                 onToggleSubtask={handleToggleSubtask}
                                 onUpdateSubtasks={handleUpdateSubtasks}
                                 onEnterFocus={openFocusMode}
-                                historySummary={historySummary}
                               />
                             ))}
                           </div>
@@ -816,7 +802,7 @@ export default function App() {
                     </div>
 
                     <aside className="editorial-rail" id="plan-session">
-                      <AddSessionForm onAdd={handleAdd} historySummary={historySummary} />
+                      <AddSessionForm onAdd={handleAdd} />
                     </aside>
                   </div>
                 </motion.div>
@@ -842,7 +828,6 @@ export default function App() {
                     onToggleSubtask={handleToggleSubtask}
                     onUpdateSubtasks={handleUpdateSubtasks}
                     onEnterFocus={openFocusMode}
-                    historySummary={historySummary}
                     onPlanClick={jumpToPlanner}
                   />
                 </motion.div>
@@ -910,21 +895,6 @@ export default function App() {
                 </motion.div>
               )}
 
-              {activeView === 'coach' && (
-                <motion.div
-                  key="coach"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  <CoachView
-                    historySummary={historySummary}
-                    onAddSession={handleAdd}
-                    onNavigate={setActiveView}
-                  />
-                </motion.div>
-              )}
             </AnimatePresence>
 
             <footer className="desk-footer">

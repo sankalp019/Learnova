@@ -28,13 +28,12 @@ Learnova is built around a simple distinction: time spent studying is not the sa
 - Subject and topic library with task relationships.
 - Practice prompts with self-rated recall and spaced-review intervals.
 - Topic-level recall evidence, clearly distinguished from objective mastery.
-- Optional AI Coach modes for planning, task breakdown, and insights; server-side Gemini configuration is required.
 
 ## Important boundaries
 
 Learnova is still an evolving product. The current planner is daily and recovery is user-triggered; it does not yet automatically detect missed sessions, rebalance multiple days, or reflow a plan after every overrun. Practice confidence is self-reported and is not an objective mastery score. Authentication and cloud sync are not implemented; guest data remains in the browser on the current device.
 
-The scheduler is deterministic and explainable. AI is an optional assistant, not the authority for time arithmetic or silently changing a learner's commitments.
+The scheduler is deterministic and explainable. It makes planning decisions from visible task priorities, remaining effort, due dates, capacity, and energy fit.
 
 ## Technology
 
@@ -43,7 +42,7 @@ The scheduler is deterministic and explainable. AI is an optional assistant, not
 - Vanilla CSS and Geist typography
 - Browser local storage for guest persistence
 - Node test runner and Oxlint
-- Vercel deployment and server-side Gemini API route
+- Vercel deployment
 
 ## Run locally
 
@@ -70,4 +69,4 @@ The browser storage keys retain the historical `startstudy-` prefix so existing 
 
 ## Product principle
 
-Learnova is an adaptive learning and mastery platform—not merely a deadline tracker, timer, or AI chatbot. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.
+Learnova is an adaptive learning and mastery platform—not merely a deadline tracker or timer. Its job is to help learners choose the next useful action, fit work into real capacity, practise what matters, and build lasting understanding without pretending that minutes alone prove mastery.
