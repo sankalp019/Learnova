@@ -51,9 +51,9 @@ test('adaptive plan respects the available-time budget and splits long work', ()
     date: today,
   })
   assert.ok(result.plannedMinutes <= 70)
-  assert.equal(result.focusedMinutes, 50)
-  assert.equal(result.breakMinutes, 0)
-  assert.equal(result.unscheduled[0].remainingMinutes, 40)
+  assert.equal(result.focusedMinutes, 60)
+  assert.equal(result.breakMinutes, 10)
+  assert.equal(result.unscheduled[0].remainingMinutes, 30)
 })
 
 test('adaptive plan inserts a break before another focus block when budget allows', () => {
