@@ -26,6 +26,7 @@ import FocusModeOverlay from './components/FocusModeOverlay'
 import PlannerView from './components/PlannerView'
 import LibraryView from './components/LibraryView'
 import { normalizeTasks, updateTaskProgress } from './utils/learningTasks'
+import { getTaskProgressCredit, resetSessionForAnotherRun } from './utils/sessionProgress'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
 import {
@@ -170,13 +171,20 @@ export default function App() {
 
   const applyLinkedTaskProgress = useCallback((session, focusedMinutes) => {
     if (!session?.taskId || appliedTaskProgressRef.current.has(session.id)) return
-    const minutes = Math.max(0, Math.floor(focusedMinutes))
-    if (minutes <= 0) return
+    const credit = getTaskProgressCredit(session, focusedMinutes)
+    if (credit.additionalMinutes <= 0) return
     appliedTaskProgressRef.current.add(session.id)
     setTasks(prev => normalizeTasks(prev).map(task => (
-      task.id === session.taskId ? updateTaskProgress(task, minutes) : task
+      task.id === session.taskId
+        ? updateTaskProgress(task, credit.additionalMinutes)
+        : task
     )))
-  }, [setTasks])
+    setSessions(prev => prev.map(item => (
+      item.id === session.id
+        ? { ...item, taskProgressAppliedMinutes: credit.totalCreditedMinutes }
+        : item
+    )))
+  }, [setTasks, setSessions])
 
   const handleTick = useCallback((id) => {
     const now = Date.now()
@@ -266,9 +274,7 @@ export default function App() {
   const handleReset = useCallback((id) => {
     appliedTaskProgressRef.current.delete(id)
     setSessions(prev => prev.map(s => (
-      s.id === id
-        ? { ...s, remaining: s.duration * 60, endsAt: null, status: 'pending', completedAt: null }
-        : s
+      s.id === id ? resetSessionForAnotherRun(s) : s
     )))
   }, [setSessions])
 
