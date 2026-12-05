@@ -2,12 +2,12 @@
 
 > **Live preview:** [focused-startstudy.vercel.app](https://focused-startstudy.vercel.app) — latest frontend preview.
 
-> A focused study session web application designed to help students overcome procrastination by making it frictionless to start, track, and complete study sessions.
+ > An adaptive learning and workload workspace designed to help students decide what to study, fit it into realistic time, and recover when plans change.
 
 ---
 
 ## 🎯 Scope
-StartStudy directly tackles student procrastination through a distraction-free, zero-friction interface. By eliminating barriers like login walls, complicated setup, and excessive menus, students can immediately create a session, start a timer, and build study momentum.
+StartStudy is being developed around a broader problem: students' study plans often break when assignments, fatigue, interruptions and changing priorities collide. The product combines a workload planner, a learning library, focus sessions and progress tracking. It is not intended to be just a deadline list or a timer.
 
 ---
 
