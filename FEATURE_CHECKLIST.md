@@ -1,44 +1,44 @@
-# StartStudy — MVP Feature Checklist
+# Product feature checklist
 
-## 1. Must-Have Features
+## Available in the current feature branch
 
-| Feature | Status | Reason |
+| Capability | Status | Notes |
 |---|---|---|
-| Add a study session | Done | Users can enter a subject and duration. |
-| Countdown timer | Done | Sessions have a countdown timer. |
-| Start session | Done | Users can start a study session. |
-| Pause session | Done | Users can pause an active timer. |
-| Resume session | Done | Users can continue a paused timer. |
-| Complete session | Done | Sessions can be completed manually or when the timer reaches zero. |
-| Daily progress | Done | The dashboard displays daily study progress. |
-| Completed sessions history | Done | Users can view completed sessions. |
-| Data persistence | Done | Browser localStorage preserves relevant data. |
-| Responsive interface | Done | The interface is designed for different screen sizes. |
+| Guest workspace and responsive navigation | Done | No account required. |
+| Focus sessions | Done | Start, pause, resume, reset and complete. |
+| Focus mode | Done | Dedicated distraction-reduced timer view. |
+| Session queue and subtasks | Done | Local browser storage. |
+| Study history | Done | 30-day activity and consistency summaries. |
+| AI Coach | Existing | Plan, breakdown and insights; requires server-side Gemini configuration. |
+| Workload task capture | Done | Assignments, learning, practice and revision tasks. |
+| Due date, effort, priority and energy demand | Done | Inputs used by the planner. |
+| Manual task progress logging | Done | Remaining effort decreases as work is logged. |
+| Adaptive daily plan preview | Done | Deterministic priority, urgency, capacity and energy-fit scoring. |
+| Break allocation and unscheduled-work list | Done | Plan stays within the available-time budget. |
+| Manual recovery plan | Done | Rebuilds from remaining task effort when the user asks. |
+| Timer-to-task progress | Done | Completed focus time from plan-created sessions updates linked task effort. |
+| Permanent subject and topic library | Done | Custom subjects/topics stored locally and linkable to tasks. |
 
-## 2. Intentionally Excluded Features
+## Not implemented yet
 
-| Feature | Status | Reason |
+| Capability | Status | Why it is deferred |
 |---|---|---|
-| User authentication | Cut | Not required for the core MVP workflow. |
-| AI study assistant | Cut | Outside the initial project scope. |
-| Social features | Cut | Not essential to starting and completing sessions. |
-| Leaderboard | Cut | Not needed to validate the core idea. |
-| Push notifications | Cut | Excluded to keep the MVP simple. |
-| Advanced analytics | Cut | Basic daily progress is sufficient for this version. |
+| Automatic missed-session detection and rescheduling | Not built | Requires schedule state and explicit recovery rules. |
+| Automatic reflow after overruns or changing availability | Not built | Current recovery is user-triggered. |
+| Multi-day workload balancing | Not built | Current plan is for one day at a time. |
+| Curated subject/topic starter libraries | Not built | Custom library comes first. |
+| Active recall prompts and practice sessions | Not built | Practice page remains an overview. |
+| Spaced repetition | Not built | Requires practice evidence and revision history. |
+| Evidence-based topic mastery | Not built | Time spent is not treated as mastery. |
+| AI task capture using natural language | Not built | Existing Coach does not yet use the task/library model. |
+| AI-assisted task estimates and recovery explanations | Not built | Deterministic planner remains the source of truth. |
+| Authentication, database and cloud sync | Not built | Guest/local-first workflow remains. |
+| Calendar and notifications | Not built | Deferred until core planning is validated. |
 
-## 3. MVP Scope Decision
+## Product rule
 
-The MVP prioritizes one main user journey:
+StartStudy is an adaptive learning and workload system, not a deadline tracker. Deadlines are only one input. The product must help decide what to do next, fit work into actual capacity, show what will not fit, and support recovery without silently overbooking the student.
 
-1. Open StartStudy.
-2. Enter a subject and choose a duration.
-3. Start the study session.
-4. Pause or resume when needed.
-5. Complete the session.
-6. Review daily progress and completed sessions.
+## Verification status
 
-Features that do not directly support this journey were excluded from the initial version.
-
-## 4. Verification Note
-
-The production build completed successfully using npm run build. Feature statuses are based on the development checks and the reported working state of the application. They do not represent an exhaustive independent test of every possible edge case.
+The new planner includes unit tests in `src/utils/adaptivePlanner.test.js`. They have been authored but have **not yet been executed in a local install or CI environment**. Do not treat the feature branch as production-verified until lint, tests, build, and browser checks pass.
