@@ -2,9 +2,27 @@
 
 > An adaptive learning and mastery workspace that helps learners organise knowledge, plan realistically, practise deliberately and retain what they understand.
 
-**Live app:** https://learnova-workspace.vercel.app
+## PRODUCT LINK — LIVE DEPLOYED WEBSITE
 
-Learnova connects subject structure, workload planning, focused execution, active recall, spaced review and honest progress evidence.
+**https://learnova-workspace.vercel.app**
+
+## GITHUB REPOSITORY
+
+**https://github.com/sankalp019/Learnova**
+
+## USERS / TRAFFIC DASHBOARD
+
+**Status: Not yet verified/configured.** The product's Mastery screen is a learner progress view, not a website traffic dashboard. Enable Vercel Web Analytics for this project, verify that visits are being collected, and add the actual Analytics dashboard URL to [SUBMISSION.md](./SUBMISSION.md).
+
+## DEMO ACCESS
+
+**Guest mode — no demo username or password is required or available.** Open the product link and enter the workspace. Data is stored in the current browser/device using local storage; it does not sync across devices. Use a fresh browser profile for a clean evaluator demo. Authentication and cloud sync are not implemented.
+
+## EVALUATOR QUICK LINKS
+
+- [Submission overview and requirement checklist](./SUBMISSION.md)
+- [Features and all in-app navigation destinations](./Features.md)
+- [Design and technical overview](./design.md)
 
 ## Product loop
 
