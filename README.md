@@ -2,7 +2,7 @@
 
 > **Live preview:** [focused-startstudy.vercel.app](https://focused-startstudy.vercel.app) — latest frontend preview.
 
- > An adaptive learning and workload workspace designed to help students decide what to study, fit it into realistic time, and recover when plans change.
+> An adaptive learning and workload workspace designed to help students decide what to study, fit it into realistic time, and recover when plans change.
 
 ---
 
