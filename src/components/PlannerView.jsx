@@ -18,7 +18,8 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
   const [availableMinutes, setAvailableMinutes] = useState(120)
   const [energyLevel, setEnergyLevel] = useState('medium')
   const [plan, setPlan] = useState(null)
-  const [showRecovery, setShowRecovery] = useState(false)\n  const [planQueued, setPlanQueued] = useState(false)
+  const [showRecovery, setShowRecovery] = useState(false)
+  const [planQueued, setPlanQueued] = useState(false)
 
   const safeTasks = useMemo(() => normalizeTasks(tasks), [tasks])
   const openTasks = safeTasks.filter(task => task.status !== 'done')
