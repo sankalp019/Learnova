@@ -36,6 +36,8 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession, subjec
       id: makeId(),
       title: trimmed,
       type,
+      subjectId,
+      topicId,
       dueDate: dueDate || null,
       estimatedMinutes: Number(estimatedMinutes),
       remainingMinutes: Number(estimatedMinutes),
@@ -87,12 +89,14 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession, subjec
     plan.blocks.filter(block => block.type === 'study').forEach(block => {
       const task = safeTasks.find(item => item.id === block.taskId)
       if (!task) return
+      const subject = subjects.find(item => item.id === task.subjectId)
+      const topic = subject?.topics?.find(item => item.id === task.topicId)
       onAddSession({
-        subject: task.title,
+        subject: subject?.name || task.title,
         duration: block.duration,
         subtasks: [{
           id: `task-${task.id}-block-${block.id}`,
-          text: `Work on: ${task.title}`,
+          text: topic ? `Work on: ${topic.name} — ${task.title}` : `Work on: ${task.title}`,
           done: false,
         }],
         taskId: task.id,
