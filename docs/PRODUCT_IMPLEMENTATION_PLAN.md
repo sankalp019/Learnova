@@ -2,7 +2,7 @@
 
 ## Product definition
 
-StartStudy is an adaptive learning and workload system. It helps a student decide what to work on next, make a realistic plan, and recover when the day does not go to plan. It is not primarily a deadline tracker, timer, or AI chatbot.
+Lernova is an adaptive learning and workload system. It helps a student decide what to work on next, make a realistic plan, and recover when the day does not go to plan. It is not primarily a deadline tracker, timer, or AI chatbot.
 
 ## Product loop
 
