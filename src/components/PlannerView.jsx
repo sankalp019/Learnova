@@ -76,11 +76,12 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
       energyLevel,
     })
     setPlan(result)
+    setPlanQueued(false)
     setShowRecovery(recovery)
   }
 
   function queuePlan() {
-    if (!plan) return
+    if (!plan || planQueued) return
     plan.blocks.filter(block => block.type === 'study').forEach(block => {
       const task = safeTasks.find(item => item.id === block.taskId)
       if (!task) return
@@ -95,6 +96,7 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
         taskId: task.id,
       })
     })
+    setPlanQueued(true)
   }
 
   const totalRemaining = openTasks.reduce((sum, task) => sum + getTaskRemainingMinutes(task), 0)
