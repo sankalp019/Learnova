@@ -108,6 +108,8 @@ function setPageTitle(title) {
 export default function App() {
   const [today] = useState(todayKey)
   const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
+  const sessionsRef = useRef(sessions)
+  sessionsRef.current = sessions
   const [tasks, setTasks] = useLocalStorage('startstudy-tasks', [])
   const [subjects, setSubjects] = useLocalStorage('startstudy-subject-library', [])
   const appliedTaskProgressRef = useRef(new Set())
@@ -171,7 +173,7 @@ export default function App() {
 
   const handleTick = useCallback((id) => {
     const now = Date.now()
-    const target = sessions.find(session => session.id === id && session.status === 'running')
+    const target = sessionsRef.current.find(session => session.id === id && session.status === 'running')
     if (target && computeRemaining(target, now) <= 0) applyLinkedTaskProgress(target, target.duration)
     setSessions(prev => {
       let changed = false
@@ -188,7 +190,7 @@ export default function App() {
       })
       return changed ? next : prev
     })
-  }, [sessions, setSessions, applyLinkedTaskProgress])
+  }, [setSessions, applyLinkedTaskProgress])
 
   const runningId = runningSession?.id ?? null
 
