@@ -96,7 +96,7 @@ export default function LibraryView() {
     )
   }, [subjects, search])
 
-  const selectedSubject = subjects.find(subject => subject.id === selectedSubjectId) ||
+  const selectedSubject = visibleSubjects.find(subject => subject.id === selectedSubjectId) ||
     visibleSubjects[0] || null
 
   function addSubject(event) {
@@ -203,7 +203,7 @@ export default function LibraryView() {
         <div>
           <p className="library-eyebrow">YOUR LEARNING FOUNDATION</p>
           <h1>Subject library<span>.</span></h1>
-          <p className="library-intro">Give everything you learn a home. Organise subjects, break them into topics, and keep your next steps clear.</p>
+          <p className="library-intro">Give everything you learn a home. Organise subjects, break them into topics, and track your own learning status.</p>
         </div>
         <div className="library-total">
           <strong>{subjects.length.toString().padStart(2, '0')}</strong>
@@ -281,12 +281,12 @@ export default function LibraryView() {
               </div>
 
               <div className="library-progress-strip">
-                <div className="library-progress-copy"><strong>{selectedProgress.learned} <span>/ {selectedProgress.total}</span></strong><small>topics learned</small></div>
+                <div className="library-progress-copy"><strong>{selectedProgress.learned} <span>/ {selectedProgress.total}</span></strong><small>topics marked learned</small></div>
                 <div className="library-progress-track"><span style={{ width: `${selectedProgress.percent}%` }} /></div>
                 <strong className="library-progress-percent">{selectedProgress.percent}%</strong>
               </div>
 
-              <div className="library-topics-heading"><div><h3>Topics</h3><span>{selectedSubject.topics.length} in this subject</span></div><span className="library-status-legend"><i /> Learning path</span></div>
+              <div className="library-topics-heading"><div><h3>Topics</h3><span>{selectedSubject.topics.length} in this subject</span></div><span className="library-status-legend"><i /> Self-tracked progress</span></div>
 
               <form className="library-topic-form" onSubmit={addTopic}>
                 <label className="library-visually-hidden" htmlFor="library-topic-name">New topic name</label>
