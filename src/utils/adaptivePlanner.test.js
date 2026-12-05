@@ -71,8 +71,8 @@ test('adaptive plan inserts a break before another focus block when budget allow
 test('due and high-priority tasks are scheduled before lower-priority future work', () => {
   const result = buildAdaptivePlan({
     tasks: [
-      task({ id: 'future', title: 'Read optional chapter', dueDate: '2026-12-20', priority: 'low', estimatedMinutes: 25 }),
-      task({ id: 'due', title: 'Submit assignment', dueDate: today, priority: 'high', estimatedMinutes: 25 }),
+      task({ id: 'future', title: 'Read optional chapter', dueDate: '2026-12-20', priority: 'low', estimatedMinutes: 25, remainingMinutes: 25 }),
+      task({ id: 'due', title: 'Submit assignment', dueDate: today, priority: 'high', estimatedMinutes: 25, remainingMinutes: 25 }),
     ],
     availableMinutes: 25,
     date: today,
