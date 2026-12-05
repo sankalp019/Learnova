@@ -1,10 +1,43 @@
-// App.jsx – StartStudy premium dashboard
-import { useState, useCallback } from 'react'
+// App.jsx – StartStudy Workspace
+import { useState, useCallback, useEffect, useMemo } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import {
+  BookOpenText,
+  Flame,
+  House,
+  PenLine,
+  Plus,
+  Sparkles,
+  Target,
+  Timer,
+  Check,
+} from 'lucide-react'
 import { useLocalStorage } from './useLocalStorage'
+import { normalizeSubtasks, summarizeStudyHistory } from './utils/studyHistory'
+import { buildHistorySummary } from './utils/coachClient'
 import AddSessionForm from './AddSessionForm'
 import SessionCard from './SessionCard'
-import { LogoIcon, CalendarIcon, TargetIcon, CheckCircleIcon, ClockIcon, ChevronDownIcon, SparklesIcon } from './Icons'
-import './premium.css'
+import SessionsView from './SessionsView'
+import ProgressView from './ProgressView'
+import CoachView from './components/CoachView'
+import PracticeView from './components/PracticeView'
+import FocusModeOverlay from './components/FocusModeOverlay'
+import {
+  LogoIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  ChevronDownIcon,
+  PlayIcon,
+  PauseIcon,
+} from './Icons'
+
+const NAV_ITEMS = [
+  { id: 'today', label: 'Home', icon: House, href: '#today' },
+  { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },
+  { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
+  { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
+  { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
+]
 
 function todayKey() {
   const d = new Date()
@@ -23,168 +56,850 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 }
 
+function completeSession(session, now = Date.now()) {
+  return { ...session, remaining: 0, endsAt: null, status: 'completed', completedAt: now }
+}
+
+function computeRemaining(session, now = Date.now()) {
+  if (typeof session.endsAt === 'number') {
+    return Math.max(0, Math.ceil((session.endsAt - now) / 1000))
+  }
+  return Math.max(0, (session.remaining ?? 0) - 1)
+}
+
+function formatClock(seconds) {
+  if (seconds <= 0) return '00:00'
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+const DEFAULT_TITLE = 'StartStudy — Beat Procrastination'
+const EMPTY_SESSIONS = []
+const DAILY_GOAL_MINUTES = 120
+
+function formatMinutesShort(minutes) {
+  if (minutes < 60) return `${minutes}m`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m > 0 ? `${h}h ${m}m` : `${h}h`
+}
+
+function heatLevel(minutes) {
+  if (minutes <= 0) return 0
+  if (minutes < 30) return 1
+  if (minutes < 60) return 2
+  if (minutes < 120) return 3
+  return 4
+}
+
+function setPageTitle(title) {
+  document.title = title
+}
+
 export default function App() {
-  const today = todayKey()
-  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, [])
+  const [today] = useState(todayKey)
+  const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
   const [showCompleted, setShowCompleted] = useState(true)
+  const [activeView, setActiveView] = useState('today')
+  const [focusSessionId, setFocusSessionId] = useState(null)
+  const [chartRange, setChartRange] = useState('7d')
+
   const activeSessions = sessions.filter(s => s.status !== 'completed')
   const completedSessions = sessions.filter(s => s.status === 'completed')
+  const runningSession = activeSessions.find(s => s.status === 'running')
+  const queuedSessions = runningSession
+    ? activeSessions.filter(s => s.id !== runningSession.id)
+    : activeSessions
+  const continueSession = runningSession || queuedSessions[0] || null
 
-  function handleAdd({ subject, duration }) {
-    const newSession = { id: uid(), subject, duration, remaining: duration * 60, status: 'pending', createdAt: Date.now(), completedAt: null }
+  const history = useMemo(
+    () => summarizeStudyHistory({ days: 30, overrides: { [today]: sessions } }),
+    [today, sessions]
+  )
+
+  const historySummary = useMemo(() => buildHistorySummary(history), [history])
+
+  useEffect(() => {
+    setPageTitle(
+      runningSession
+        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — StartStudy`
+        : DEFAULT_TITLE
+    )
+    return () => setPageTitle(DEFAULT_TITLE)
+  }, [runningSession])
+
+  const handleAdd = useCallback(({ subject, duration, subtasks }) => {
+    const normalizedSubtasks = normalizeSubtasks(subtasks)
+    const newSession = {
+      id: uid(),
+      subject,
+      duration,
+      remaining: duration * 60,
+      endsAt: null,
+      status: 'pending',
+      createdAt: Date.now(),
+      completedAt: null,
+      ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),
+    }
     setSessions(prev => [newSession, ...prev])
-  }
-
-  const handleTick = useCallback((id) => {
-    setSessions(prev => prev.map(s => {
-      if (s.id !== id || s.status !== 'running') return s
-      const remaining = s.remaining - 1
-      return remaining <= 0 ? { ...s, remaining: 0, status: 'completed', completedAt: Date.now() } : { ...s, remaining }
-    }))
   }, [setSessions])
 
+  const handleTick = useCallback((id) => {
+    const now = Date.now()
+    setSessions(prev => {
+      let changed = false
+      const next = prev.map(s => {
+        if (s.id !== id || s.status !== 'running') return s
+        const remaining = computeRemaining(s, now)
+        if (remaining <= 0) {
+          changed = true
+          return completeSession(s, now)
+        }
+        if (remaining === s.remaining) return s
+        changed = true
+        return { ...s, remaining }
+      })
+      return changed ? next : prev
+    })
+  }, [setSessions])
+
+  const runningId = runningSession?.id ?? null
+
+  useEffect(() => {
+    if (!runningId) return undefined
+    const interval = setInterval(() => {
+      handleTick(runningId)
+    }, 500)
+    function handleVisibilityChange() {
+      if (!document.hidden) handleTick(runningId)
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [runningId, handleTick])
+
   const handleToggleTimer = useCallback((id) => {
-    setSessions(prev => prev.map(s => {
-      if (s.id !== id) return s
-      if (s.status === 'running') return { ...s, status: 'paused' }
-      if (s.status === 'pending' || s.status === 'paused') return { ...s, status: 'running' }
-      return s
-    }))
+    const now = Date.now()
+    setSessions(prev => {
+      const target = prev.find(s => s.id === id)
+      const willStart = target && (target.status === 'pending' || target.status === 'paused') && (target.remaining ?? 0) > 0
+
+      return prev.map(s => {
+        if (s.id === id) {
+          if (s.status === 'running') {
+            const remaining = computeRemaining(s, now)
+            return remaining <= 0
+              ? completeSession(s, now)
+              : { ...s, status: 'paused', remaining, endsAt: null }
+          }
+          if (s.status === 'pending' || s.status === 'paused') {
+            const remaining = Math.max(0, s.remaining ?? 0)
+            return remaining <= 0
+              ? completeSession(s, now)
+              : { ...s, status: 'running', endsAt: now + remaining * 1000 }
+          }
+          return s
+        }
+
+        // Auto-pause any other running session when starting/resuming a new one
+        if (willStart && s.status === 'running') {
+          const remaining = computeRemaining(s, now)
+          return remaining <= 0
+            ? completeSession(s, now)
+            : { ...s, status: 'paused', remaining, endsAt: null }
+        }
+
+        return s
+      })
+    })
   }, [setSessions])
 
   const handleComplete = useCallback((id) => {
-    setSessions(prev => prev.map(s => s.id === id ? { ...s, status: 'completed', completedAt: Date.now() } : s))
+    const now = Date.now()
+    setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now) : s)))
+  }, [setSessions])
+
+  const handleReset = useCallback((id) => {
+    setSessions(prev => prev.map(s => (
+      s.id === id
+        ? { ...s, remaining: s.duration * 60, endsAt: null, status: 'pending', completedAt: null }
+        : s
+    )))
   }, [setSessions])
 
   const handleDelete = useCallback((id) => {
     setSessions(prev => prev.filter(s => s.id !== id))
   }, [setSessions])
 
+  const handleToggleSubtask = useCallback((sessionId, subtaskId) => {
+    setSessions(prev => prev.map(s => {
+      if (s.id !== sessionId || !Array.isArray(s.subtasks)) return s
+      return {
+        ...s,
+        subtasks: s.subtasks.map(t => (t.id === subtaskId ? { ...t, done: !t.done } : t)),
+      }
+    }))
+  }, [setSessions])
+
+  const handleUpdateSubtasks = useCallback((sessionId, subtasks) => {
+    const normalized = normalizeSubtasks(subtasks)
+    setSessions(prev => prev.map(s => (
+      s.id === sessionId ? { ...s, subtasks: normalized } : s
+    )))
+  }, [setSessions])
+
   const totalMins = totalMinutes(sessions)
   const doneCount = completedSessions.length
   const activeCount = activeSessions.length
-  const completionRate = sessions.length ? Math.round(doneCount / sessions.length * 100) : 0
-  const progress = Math.min(100, Math.round(totalMins / 120 * 100))
+  const progress = Math.min(100, Math.round((totalMins / DAILY_GOAL_MINUTES) * 100))
+  const remainingGoalMins = Math.max(0, DAILY_GOAL_MINUTES - totalMins)
+
+  const chartDays = useMemo(
+    () => history.dailyActivity.slice(chartRange === '7d' ? -7 : -30),
+    [history.dailyActivity, chartRange]
+  )
+  const chartMaxMinutes = useMemo(
+    () => Math.max(1, ...chartDays.map(d => d.focusedMinutes)),
+    [chartDays]
+  )
+  const chartTotalMinutes = useMemo(
+    () => chartDays.reduce((sum, d) => sum + d.focusedMinutes, 0),
+    [chartDays]
+  )
+  const topSubjects = useMemo(() => history.topSubjects.slice(0, 5), [history.topSubjects])
+  const topSubjectMax = useMemo(
+    () => Math.max(1, ...topSubjects.map(s => s.focusedMinutes)),
+    [topSubjects]
+  )
+
+  const ringRadius = 23
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const ringOffset = ringCircumference - (progress / 100) * ringCircumference
+
+  const continueTotalSeconds = (continueSession?.duration || 25) * 60
+  const continueElapsed = Math.max(0, continueTotalSeconds - (continueSession?.remaining ?? continueTotalSeconds))
+  const continuePct = continueSession
+    ? Math.min(100, Math.max(0, Math.round((continueElapsed / continueTotalSeconds) * 100)))
+    : 0
+  const continueSubtasks = Array.isArray(continueSession?.subtasks) ? continueSession.subtasks : []
+
+  const viewLabel =
+    NAV_ITEMS.find(item => item.id === activeView)?.label || 'Home'
+
+  const focusedSession = focusSessionId === 'auto'
+    ? continueSession
+    : focusSessionId
+      ? sessions.find(s => s.id === focusSessionId) || continueSession
+      : null
+
+  function openFocusMode(sessionId = 'auto') {
+    setFocusSessionId(sessionId)
+  }
+
+  function jumpToPlanner() {
+    setActiveView('today')
+    setTimeout(() => {
+      document.getElementById('plan-session')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('subject')?.focus()
+    }, 80)
+  }
 
   return (
-    <div className="premium-app">
-      <aside className="sidebar">
-        <a className="brand-lockup" href="#today" aria-label="StartStudy home">
-          <span className="brand-mark"><LogoIcon size={22} /></span>
-          <span><strong>StartStudy</strong><small>STUDY SPACE</small></span>
-        </a>
+    <MotionConfig reducedMotion="user">
+      <div className="desk-app">
+        <aside className="sidebar">
+          <a
+            className="brand-lockup"
+            href="#today"
+            aria-label="StartStudy home"
+            onClick={(e) => {
+              e.preventDefault()
+              setActiveView('today')
+            }}
+          >
+            <span className="brand-mark"><LogoIcon size={22} /></span>
+            <strong>StartStudy</strong>
+          </a>
 
-        <div className="sidebar-label">WORKSPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          <a className="side-link active" href="#today"><span className="nav-symbol">◫</span><span>Today</span><span className="nav-count">{sessions.length}</span></a>
-          <a className="side-link" href="#sessions"><span className="nav-symbol">◷</span><span>Sessions</span></a>
-          <a className="side-link" href="#progress"><span className="nav-symbol">↗</span><span>Progress</span></a>
+          <nav className="side-nav" aria-label="Main navigation">
+            {NAV_ITEMS.map(({ id, label, icon: Icon, href }) => (
+              <a
+                key={id}
+                className={`side-link ${activeView === id ? 'active' : ''}`}
+                href={href}
+                aria-current={activeView === id ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault()
+                  setActiveView(id)
+                }}
+              >
+                <Icon size={16} aria-hidden="true" />
+                <span>{label}</span>
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            className="sidebar-focus-cta"
+            onClick={() => openFocusMode('auto')}
+          >
+            <Timer size={16} aria-hidden="true" />
+            <span>Start focus</span>
+          </button>
+        </aside>
+
+        <main className="main-panel" id="today">
+          <header className="topbar">
+            <div className="breadcrumb">
+              Workspace <span>/</span> <strong>{viewLabel}</strong>
+            </div>
+
+            <div className="topbar-right">
+              {runningSession && (
+                <button
+                  type="button"
+                  className="topbar-live-pill"
+                  onClick={() => openFocusMode(runningSession.id)}
+                  title="Open active session in Focus Mode"
+                >
+                  <span className="live-dot" aria-hidden="true" />
+                  <span className="topbar-live-subject">{runningSession.subject}</span>
+                  <span className="topbar-live-clock tabular">{formatClock(runningSession.remaining)}</span>
+                </button>
+              )}
+
+              <div className="topbar-date">
+                <CalendarIcon size={15} />
+                <span>{formatDate(today)}</span>
+              </div>
+            </div>
+          </header>
+
+          <div className="page-content">
+            <AnimatePresence mode="wait">
+              {activeView === 'today' && (
+                <motion.div
+                  key="today"
+                  className="editorial-home"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {/* Editorial Masthead + Un-boxed Daily Progress Horizon */}
+                  <header className="editorial-masthead">
+                    <div className="masthead-copy">
+                      <p className="masthead-kicker">
+                        <span>{formatDate(today)}</span>
+                        {history.currentStreak > 0 && (
+                          <>
+                            <span className="kicker-sep" aria-hidden="true">·</span>
+                            <span className="masthead-streak">
+                              <Flame size={12} aria-hidden="true" />
+                              {history.currentStreak}d streak
+                            </span>
+                          </>
+                        )}
+                      </p>
+                      <h1 className="masthead-title">
+                        {continueSession ? 'Continue your focus.' : 'What will you master today?'}
+                      </h1>
+                    </div>
+
+                    <div className="horizon-meter" aria-label="Daily focus progress">
+                      <div className="horizon-ring-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 56 56" className="horizon-ring-svg">
+                          <circle
+                            cx="28"
+                            cy="28"
+                            r={ringRadius}
+                            fill="none"
+                            stroke="rgba(230, 233, 239, 0.08)"
+                            strokeWidth="3.5"
+                          />
+                          <circle
+                            cx="28"
+                            cy="28"
+                            r={ringRadius}
+                            fill="none"
+                            stroke="var(--focus-cyan)"
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeDasharray={ringCircumference}
+                            strokeDashoffset={ringOffset}
+                            transform="rotate(-90 28 28)"
+                          />
+                        </svg>
+                        <span className="horizon-ring-pct tabular">{progress}%</span>
+                      </div>
+                      <div className="horizon-meta">
+                        <strong className="tabular">
+                          {formatMinutesShort(totalMins)} <small>/ 2h goal</small>
+                        </strong>
+                        <span className="tabular">
+                          {doneCount} {doneCount === 1 ? 'block' : 'blocks'} completed
+                          {remainingGoalMins > 0 ? ` · ${formatMinutesShort(remainingGoalMins)} left` : ' · Goal reached'}
+                        </span>
+                      </div>
+                    </div>
+                  </header>
+
+                  {/* Dominant Hero Stage: What to Learn Next */}
+                  <section
+                    className={`focus-stage ${continueSession?.status === 'running' ? 'is-running' : ''}`}
+                    aria-label="Next learning action"
+                  >
+                    {continueSession ? (
+                      <>
+                        <div className="focus-stage-main">
+                          <div className="focus-stage-info">
+                            <div className="focus-stage-eyebrow">
+                              <span
+                                className={`focus-stage-dot ${continueSession.status === 'running' ? 'is-live' : ''}`}
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {continueSession.status === 'running'
+                                  ? 'Focusing now'
+                                  : continueSession.status === 'paused'
+                                    ? 'Paused · Ready to resume'
+                                    : 'Up next · Ready'}
+                              </span>
+                              <span className="kicker-sep" aria-hidden="true">·</span>
+                              <span className="tabular">{continueSession.duration} min</span>
+                            </div>
+
+                            <h2 className="focus-stage-subject" title={continueSession.subject}>
+                              {continueSession.subject}
+                            </h2>
+
+                            {continueSubtasks.length > 0 && (
+                              <ul className="focus-stage-subtasks" aria-label="Session steps">
+                                {continueSubtasks.slice(0, 4).map(task => (
+                                  <li key={task.id} className={`subtask-item ${task.done ? 'done' : ''}`}>
+                                    <label className="subtask-label">
+                                      <input
+                                        type="checkbox"
+                                        checked={Boolean(task.done)}
+                                        onChange={() => handleToggleSubtask(continueSession.id, task.id)}
+                                      />
+                                      <span>{task.text}</span>
+                                    </label>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+
+                          <div className="focus-stage-controls-col">
+                            <div className="focus-stage-timer tabular" aria-live="off">
+                              {formatClock(continueSession.remaining)}
+                            </div>
+                            <div className="focus-stage-actions">
+                              <button
+                                type="button"
+                                className={`btn ${continueSession.status === 'running' ? 'btn-pause' : 'btn-primary'}`}
+                                onClick={() => handleToggleTimer(continueSession.id)}
+                              >
+                                {continueSession.status === 'running' ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
+                                <span>
+                                  {continueSession.status === 'running'
+                                    ? 'Pause'
+                                    : continueSession.status === 'paused'
+                                      ? 'Resume'
+                                      : 'Start focus'}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => openFocusMode(continueSession.id)}
+                              >
+                                <Timer size={14} aria-hidden="true" />
+                                <span>Fullscreen</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-icon-only"
+                                onClick={() => handleComplete(continueSession.id)}
+                                title="Mark session as complete"
+                                aria-label="Mark session as complete"
+                              >
+                                <Check size={15} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="focus-stage-track" aria-hidden="true">
+                          <div className="focus-stage-fill" style={{ width: `${continuePct}%` }} />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="focus-stage-empty">
+                        <div className="focus-stage-info">
+                          <div className="focus-stage-eyebrow">
+                            <span className="focus-stage-dot" aria-hidden="true" />
+                            <span>Ready when you are</span>
+                          </div>
+                          <h2 className="focus-stage-subject">
+                            Choose one topic and start a 25-minute block.
+                          </h2>
+                          <p className="focus-stage-empty-sub">
+                            Your queue is clear. Plan a single focused session on the right, or let AI Coach structure your time.
+                          </p>
+                        </div>
+                        <div className="focus-stage-actions">
+                          <button type="button" className="btn btn-primary" onClick={jumpToPlanner}>
+                            <Plus size={15} aria-hidden="true" />
+                            <span>Plan a session</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() => setActiveView('coach')}
+                          >
+                            <Sparkles size={14} aria-hidden="true" />
+                            <span>Ask AI Coach</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Editorial Split Workspace: Hairline-separated Stream + Planner Rail */}
+                  <div className="editorial-workspace">
+                    <div className="editorial-stream">
+                      {/* Study Queue */}
+                      <section className="stream-section" id="sessions" aria-label="Study sessions">
+                        <div className="stream-head">
+                          <h2>
+                            {runningSession ? 'Up next' : "Today's queue"}
+                            <span className="stream-count tabular">{queuedSessions.length}</span>
+                          </h2>
+                          <span className="stream-meta">
+                            {activeCount > 0 ? `${activeCount} active` : 'Clear'}
+                          </span>
+                        </div>
+
+                        {queuedSessions.length === 0 ? (
+                          <p className="stream-empty-line">
+                            {runningSession
+                              ? 'No additional sessions queued after this block.'
+                              : 'No sessions queued yet. Add one from the planner.'}
+                          </p>
+                        ) : (
+                          <div className="sessions-list">
+                            {queuedSessions.map(session => (
+                              <SessionCard
+                                key={session.id}
+                                session={session}
+                                onToggleTimer={handleToggleTimer}
+                                onReset={handleReset}
+                                onComplete={handleComplete}
+                                onDelete={handleDelete}
+                                onToggleSubtask={handleToggleSubtask}
+                                onUpdateSubtasks={handleUpdateSubtasks}
+                                onEnterFocus={openFocusMode}
+                                historySummary={historySummary}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      {completedSessions.length > 0 && (
+                        <section className="completed-section">
+                          <button
+                            type="button"
+                            className="completed-accordion-btn"
+                            onClick={() => setShowCompleted(v => !v)}
+                            aria-expanded={showCompleted}
+                          >
+                            <div className="accordion-left">
+                              <CheckCircleIcon size={16} className="accordion-icon" />
+                              <span className="accordion-title">Completed today</span>
+                              <span className="completed-count-pill tabular">{doneCount}</span>
+                            </div>
+                            <div className="accordion-right">
+                              <span className="accordion-subtext tabular">{totalMins} min focused</span>
+                              <span className={`accordion-chevron ${showCompleted ? 'chevron-open' : ''}`}>
+                                <ChevronDownIcon size={15} />
+                              </span>
+                            </div>
+                          </button>
+                          {showCompleted && (
+                            <div className="sessions-list completed-list">
+                              {completedSessions.map(session => (
+                                <SessionCard
+                                  key={session.id}
+                                  session={session}
+                                  onToggleTimer={handleToggleTimer}
+                                  onReset={handleReset}
+                                  onComplete={handleComplete}
+                                  onDelete={handleDelete}
+                                  onToggleSubtask={handleToggleSubtask}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </section>
+                      )}
+
+                      {/* Weekly Learning Activity & Consistency (Hairline-separated, attractive at 0m) */}
+                      <section className="stream-section rhythm-section" aria-label="Learning rhythm and progress">
+                        <div className="stream-head">
+                          <div>
+                            <h2>Learning rhythm</h2>
+                            <p className="stream-sub tabular">
+                              {formatMinutesShort(chartTotalMinutes)} in the last {chartRange === '7d' ? '7 days' : '30 days'} · {history.activeDays}/30 active days
+                            </p>
+                          </div>
+                          <div className="mode-switch" role="tablist" aria-label="Chart range">
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={chartRange === '7d'}
+                              className={`mode-switch-btn ${chartRange === '7d' ? 'active' : ''}`}
+                              onClick={() => setChartRange('7d')}
+                            >
+                              7d
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={chartRange === '30d'}
+                              className={`mode-switch-btn ${chartRange === '30d' ? 'active' : ''}`}
+                              onClick={() => setChartRange('30d')}
+                            >
+                              30d
+                            </button>
+                          </div>
+                        </div>
+
+                        <div
+                          className={`rhythm-chart ${chartRange === '7d' ? 'is-7d' : 'is-30d'}`}
+                          role="img"
+                          aria-label={`${chartRange} daily focus minutes chart`}
+                        >
+                          {chartDays.map(day => {
+                            const pct = day.focusedMinutes > 0
+                              ? Math.max(10, Math.round((day.focusedMinutes / chartMaxMinutes) * 100))
+                              : 0
+                            const shortLabel = chartRange === '7d'
+                              ? new Date(day.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short' })
+                              : null
+                            return (
+                              <div
+                                key={day.date}
+                                className="rhythm-col"
+                                title={`${day.date}: ${day.focusedMinutes} min (${day.completedSessions} completed)`}
+                              >
+                                <div className="rhythm-track">
+                                  {pct > 0 ? (
+                                    <div className="rhythm-bar" style={{ height: `${pct}%` }} />
+                                  ) : (
+                                    <span className="rhythm-zero-dot" aria-hidden="true" />
+                                  )}
+                                </div>
+                                {shortLabel && <span className="rhythm-day">{shortLabel}</span>}
+                              </div>
+                            )
+                          })}
+                        </div>
+
+                        <div className="rhythm-subgrid">
+                          <div className="rhythm-block">
+                            <div className="rhythm-block-head">
+                              <span>30-day consistency</span>
+                              <span className="tabular">{history.currentStreak}d streak</span>
+                            </div>
+                            <div className="heatmap-strip" role="img" aria-label="30-day study consistency heatmap">
+                              {history.dailyActivity.map(day => (
+                                <div
+                                  key={day.date}
+                                  className={`heatmap-cell level-${heatLevel(day.focusedMinutes)}`}
+                                  title={`${day.date}: ${day.focusedMinutes} min (${day.completedSessions} completed)`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="rhythm-block">
+                            <div className="rhythm-block-head">
+                              <span>Time by subject</span>
+                              <span>30d</span>
+                            </div>
+                            {topSubjects.length === 0 ? (
+                              <p className="stream-empty-line">
+                                Subject breakdown appears as you complete blocks.
+                              </p>
+                            ) : (
+                              <ul className="rhythm-subjects">
+                                {topSubjects.map(item => {
+                                  const pct = Math.max(8, Math.round((item.focusedMinutes / topSubjectMax) * 100))
+                                  return (
+                                    <li key={item.subject} className="rhythm-subject-row">
+                                      <div className="rhythm-subject-head">
+                                        <span className="rhythm-subject-name">{item.subject}</span>
+                                        <span className="rhythm-subject-mins tabular">
+                                          {formatMinutesShort(item.focusedMinutes)}
+                                        </span>
+                                      </div>
+                                      <div className="rhythm-subject-track">
+                                        <div className="rhythm-subject-fill" style={{ width: `${pct}%` }} />
+                                      </div>
+                                    </li>
+                                  )
+                                })}
+                              </ul>
+                            )}
+                          </div>
+                        </div>
+                      </section>
+                    </div>
+
+                    <aside className="editorial-rail" id="plan-session">
+                      <AddSessionForm onAdd={handleAdd} historySummary={historySummary} />
+                    </aside>
+                  </div>
+                </motion.div>
+              )}
+
+              {activeView === 'sessions' && (
+                <motion.div
+                  key="sessions"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <SessionsView
+                    sessions={sessions}
+                    activeSessions={activeSessions}
+                    completedSessions={completedSessions}
+                    onTick={handleTick}
+                    onToggleTimer={handleToggleTimer}
+                    onReset={handleReset}
+                    onComplete={handleComplete}
+                    onDelete={handleDelete}
+                    onToggleSubtask={handleToggleSubtask}
+                    onUpdateSubtasks={handleUpdateSubtasks}
+                    onEnterFocus={openFocusMode}
+                    historySummary={historySummary}
+                    onPlanClick={jumpToPlanner}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'progress' && (
+                <motion.div
+                  key="progress"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <ProgressView
+                    sessions={sessions}
+                    today={today}
+                    onAddRecommended={(rec) => {
+                      handleAdd(rec)
+                      setActiveView('today')
+                    }}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === 'practice' && (
+                <motion.div
+                  key="practice"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <PracticeView onNavigate={setActiveView} />
+                </motion.div>
+              )}
+
+              {activeView === 'coach' && (
+                <motion.div
+                  key="coach"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <CoachView
+                    historySummary={historySummary}
+                    onAddSession={handleAdd}
+                    onNavigate={setActiveView}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <footer className="desk-footer">
+              <div>STARTSTUDY <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
+              <p className="guest-storage-note">
+                Guest mode · Study data is stored locally in this browser and does not sync across devices.
+              </p>
+            </footer>
+          </div>
+        </main>
+
+        <nav className="mobile-tab-bar" aria-label="Mobile navigation">
+          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2]].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`mobile-tab ${activeView === id ? 'active' : ''}`}
+              onClick={() => setActiveView(id)}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className="mobile-tab"
+            onClick={() => openFocusMode('auto')}
+          >
+            <Timer size={17} aria-hidden="true" />
+            <span>Focus</span>
+          </button>
+          {[NAV_ITEMS[3], NAV_ITEMS[4]].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`mobile-tab ${activeView === id ? 'active' : ''}`}
+              onClick={() => setActiveView(id)}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-focus-card">
-            <span className="focus-orb"><SparklesIcon size={15} /></span>
-            <strong>Small steps add up.</strong>
-            <p>One focused session is all it takes to build momentum.</p>
-          </div>
-          <div className="sidebar-user">
-            <div className="user-avatar">S</div>
-            <div><strong>Your study space</strong><small>Personal workspace</small></div>
-            <span className="user-menu-dot">•••</span>
-          </div>
-        </div>
-      </aside>
-
-      <main className="main-panel" id="today">
-        <header className="topbar">
-          <div className="breadcrumb">Workspace <span>/</span> <strong>Today</strong></div>
-          <div className="topbar-date"><CalendarIcon size={15} /><span>{formatDate(today)}</span></div>
-        </header>
-
-        <div className="page-content">
-          <section className="welcome-row">
-            <div>
-              <div className="welcome-kicker"><span className="live-dot" /> YOUR DAILY RESET</div>
-              <h1>Make today <span>count.</span></h1>
-              <p>A little progress, every day. Let's make this session a good one.</p>
-            </div>
-            <div className="welcome-date-card">
-              <span className="date-card-label">DAILY FOCUS</span>
-              <strong>{totalMins}<small> / 120 min</small></strong>
-              <div className="daily-progress"><span style={{ width: progress + '%' }} /></div>
-              <span className="date-card-foot">{progress}% of a 2-hour goal</span>
-            </div>
-          </section>
-
-          <section className="stats-grid" aria-label="Study statistics" id="progress">
-            <article className="metric-card">
-              <div className="metric-top"><span>Sessions planned</span><span className="metric-icon blue"><TargetIcon size={17} /></span></div>
-              <div className="metric-value">{sessions.length}<small>today</small></div>
-              <div className="metric-foot">{activeCount} still to complete</div>
-            </article>
-            <article className="metric-card">
-              <div className="metric-top"><span>Completed</span><span className="metric-icon green"><CheckCircleIcon size={17} /></span></div>
-              <div className="metric-value">{doneCount}<small>sessions</small></div>
-              <div className="metric-foot">{sessions.length ? completionRate + '% completion rate' : 'Your first win awaits'}</div>
-            </article>
-            <article className="metric-card">
-              <div className="metric-top"><span>Time focused</span><span className="metric-icon cyan"><ClockIcon size={17} /></span></div>
-              <div className="metric-value">{totalMins < 60 ? totalMins + 'm' : (totalMins / 60).toFixed(1) + 'h'}<small>today</small></div>
-              <div className="metric-foot">{totalMins ? totalMins + ' minutes logged' : 'Target: 2 hours'}</div>
-            </article>
-          </section>
-
-          <div className="workspace-grid">
-            <div className="primary-column">
-              <section className="section-block" id="sessions" aria-label="Study sessions">
-                <div className="section-heading-row">
-                  <div><span className="section-eyebrow">YOUR WORK</span><h2>Today's sessions <span className="heading-count">{activeCount}</span></h2></div>
-                  <span className="section-status"><span className="live-dot" /> {activeCount ? 'In progress' : 'Ready when you are'}</span>
-                </div>
-
-                {activeSessions.length === 0 ? (
-                  <div className="premium-empty">
-                    <div className="empty-icon"><TargetIcon size={23} /></div>
-                    <h3>Your focus space is clear.</h3>
-                    <p>Add a study session to get started. Keep it small, keep it consistent.</p>
-                    <a href="#plan-session" className="empty-link">Plan your first session <span>↗</span></a>
-                  </div>
-                ) : (
-                  <div className="sessions-list">
-                    {activeSessions.map(session => <SessionCard key={session.id} session={session} onTick={handleTick} onToggleTimer={handleToggleTimer} onComplete={handleComplete} onDelete={handleDelete} />)}
-                  </div>
-                )}
-              </section>
-
-              {completedSessions.length > 0 && (
-                <section className="completed-section">
-                  <button type="button" className="completed-accordion-btn" onClick={() => setShowCompleted(v => !v)} aria-expanded={showCompleted}>
-                    <div className="accordion-left"><CheckCircleIcon size={16} className="accordion-icon" /><span className="accordion-title">Completed today</span><span className="completed-count-pill">{doneCount}</span></div>
-                    <div className="accordion-right"><span className="accordion-subtext">{totalMins} min focused</span><span className={`accordion-chevron ${showCompleted ? 'chevron-open' : ''}`}><ChevronDownIcon size={15} /></span></div>
-                  </button>
-                  {showCompleted && <div className="sessions-list completed-list">{completedSessions.map(session => <SessionCard key={session.id} session={session} onTick={handleTick} onToggleTimer={handleToggleTimer} onComplete={handleComplete} onDelete={handleDelete} />)}</div>}
-                </section>
-              )}
-              <footer className="premium-footer">STARTSTUDY <span>·</span> A LITTLE PROGRESS, EVERY DAY</footer>
-            </div>
-
-            <aside className="right-column" id="plan-session">
-              <AddSessionForm onAdd={handleAdd} />
-              <div className="right-note">
-                <div className="note-icon"><SparklesIcon size={15} /></div>
-                <div><strong>Focus tip</strong><p>Put your phone away, choose one clear task, and give it your full attention.</p></div>
-              </div>
-              <div className="goal-card">
-                <div className="goal-card-top"><span>DAILY INTENTION</span><span className="goal-spark">✦</span></div>
-                <h3>Show up for yourself.</h3>
-                <p>Consistency beats intensity. Every minute you invest matters.</p>
-                <div className="goal-divider" />
-                <div className="goal-stat"><span>Today's focus</span><strong>{totalMins} min</strong></div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </main>
-    </div>
+        <AnimatePresence>
+          {focusSessionId !== null && (
+            <FocusModeOverlay
+              session={focusedSession}
+              onClose={() => setFocusSessionId(null)}
+              onToggleTimer={handleToggleTimer}
+              onReset={handleReset}
+              onComplete={handleComplete}
+              onToggleSubtask={handleToggleSubtask}
+              onPlanSession={jumpToPlanner}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   )
 }
