@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Brain, CalendarClock, Plus } from 'lucide-react'
 
 const makeId = () => `recall-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -30,7 +30,8 @@ export default function PracticeView({ subjects = [], onSubjectsChange, onNaviga
   const [showAll, setShowAll] = useState(false)
 
   const prompts = useMemo(() => getAllPrompts(subjects), [subjects])
-  const now = Date.now()
+  const [now, setNow] = useState(0)
+  useEffect(() => { setNow(Date.now()) }, [])
   const duePrompts = prompts.filter(prompt => !prompt.nextReviewAt || prompt.nextReviewAt <= now)
   const upcomingPrompts = prompts.filter(prompt => prompt.nextReviewAt && prompt.nextReviewAt > now)
   const visiblePrompts = showAll ? prompts : duePrompts
@@ -94,6 +95,7 @@ export default function PracticeView({ subjects = [], onSubjectsChange, onNaviga
             : topic),
         }
       : subject))
+    setNow(reviewedAt)
     setRevealedId(null)
   }
 
