@@ -1,4 +1,4 @@
-// App.jsx – StartStudy Workspace
+// App.jsx – Lernova Workspace
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
@@ -90,7 +90,7 @@ function formatClock(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const DEFAULT_TITLE = 'StartStudy — Beat Procrastination'
+const DEFAULT_TITLE = 'Lernova — Beat Procrastination'
 const EMPTY_SESSIONS = []
 const DAILY_GOAL_MINUTES = 120
 
@@ -145,7 +145,7 @@ export default function App() {
   useEffect(() => {
     setPageTitle(
       runningSession
-        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — StartStudy`
+        ? `${formatClock(runningSession.remaining)} · ${runningSession.subject} — Lernova`
         : DEFAULT_TITLE
     )
     return () => setPageTitle(DEFAULT_TITLE)
@@ -366,14 +366,14 @@ export default function App() {
           <a
             className="brand-lockup"
             href="#today"
-            aria-label="StartStudy home"
+            aria-label="Lernova home"
             onClick={(e) => {
               e.preventDefault()
               setActiveView('today')
             }}
           >
             <span className="brand-mark"><LogoIcon size={22} /></span>
-            <strong>StartStudy</strong>
+            <strong>Lernova</strong>
           </a>
 
           <nav className="side-nav" aria-label="Main navigation">
@@ -928,7 +928,7 @@ export default function App() {
             </AnimatePresence>
 
             <footer className="desk-footer">
-              <div>STARTSTUDY <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
+              <div>LERNOVA <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
               <p className="guest-storage-note">
                 Guest mode · Study data is stored locally in this browser and does not sync across devices.
               </p>
