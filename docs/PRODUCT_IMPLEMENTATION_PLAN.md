@@ -30,10 +30,14 @@ StartStudy is an adaptive learning and workload system. It helps a student decid
 - [x] Add deterministic plan generation with time budgets, priority, due-date urgency, energy demand, and breaks.
 - [x] Add recovery-plan recalculation from unfinished tasks.
 - [x] Add unit tests for task validation, progress, scheduling, breaks, and recovery.
-- [x] Integrate task creation and task state into the workspace UI.\n- [x] Link queued study blocks to tasks and subtract actual completed focus time.
+- [x] Integrate task creation and task state into the workspace UI.
+- [x] Link queued study blocks to tasks and subtract actual completed focus time.
 - [x] Add a permanent local-first Subject & Topic Library and task relationships.
 
-### Stage 2 — Adaptive execution\n- [x] Provide a manual recovery action that rebuilds a plan from remaining task effort.\n\n
+### Stage 2 — Adaptive execution
+- [x] Provide a manual recovery action that rebuilds a plan from remaining task effort.
+
+
 - [ ] Connect planned blocks to the existing session timer.
 - [ ] Track actual elapsed focus time rather than assuming the planned duration was completed.
 - [ ] Detect overruns, interruptions, and missed blocks.
@@ -41,7 +45,8 @@ StartStudy is an adaptive learning and workload system. It helps a student decid
 - [ ] Preserve user control: preview changes and confirm before replacing a plan.
 
 ### Stage 3 — Learning structure and energy
-- [x] Build a custom Subject & Topic Library.\n- [ ] Add curated starter libraries and import/export.
+- [x] Build a custom Subject & Topic Library.
+- [ ] Add curated starter libraries and import/export.
 - [ ] Add a lightweight energy check-in and realistic capacity settings.
 - [ ] Protect recurring revision and skill-practice time from being crowded out by assignments.
 - [ ] Add workload limits and avoid overbooking.
@@ -65,7 +70,11 @@ StartStudy is an adaptive learning and workload system. It helps a student decid
 - [ ] Add cross-device conflict handling and privacy controls.
 - [ ] Add notifications only when students can control timing and frequency.
 
-## Current implementation boundary\n\nThe first implementation slice now includes a persistent task workload, custom subject/topic library, a deterministic daily plan preview, breaks, explicit unscheduled-work reporting, manual recovery, and timer-to-task effort updates for sessions created from the plan. Recovery is user-triggered; missed-session detection, automatic reflow, calendar awareness, and cross-day workload balancing are not implemented yet. Energy is a manual check-in, not inferred from device or behaviour data.\n\n## Definition of done
+## Current implementation boundary
+
+The first implementation slice now includes a persistent task workload, custom subject/topic library, a deterministic daily plan preview, breaks, explicit unscheduled-work reporting, manual recovery, and timer-to-task effort updates for sessions created from the plan. Recovery is user-triggered; missed-session detection, automatic reflow, calendar awareness, and cross-day workload balancing are not implemented yet. Energy is a manual check-in, not inferred from device or behaviour data.
+
+## Definition of done
 
 A student can enter a mix of assignments, learning goals, and revision tasks; set the time and energy they actually have; receive a plan that fits; complete or partially complete work; and regenerate the remaining plan after a missed or overrun block without losing task progress. The product explains what moved and why. Practice outcomes can eventually influence revision priorities.
 
