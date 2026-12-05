@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { buildAdaptivePlan, buildRecoveryPlan } from '../utils/adaptivePlanner'
-import { getTaskRemainingMinutes, normalizeTasks } from '../utils/learningTasks'
+import { getTaskRemainingMinutes, normalizeTasks, updateTaskProgress } from '../utils/learningTasks'
 
 const TODAY = () => {
   const now = new Date()
@@ -20,6 +20,7 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
   const [plan, setPlan] = useState(null)
   const [showRecovery, setShowRecovery] = useState(false)
   const [planQueued, setPlanQueued] = useState(false)
+  const [progressInputs, setProgressInputs] = useState({})
 
   const safeTasks = useMemo(() => normalizeTasks(tasks), [tasks])
   const openTasks = safeTasks.filter(task => task.status !== 'done')
@@ -49,6 +50,16 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
 
   function updateTask(id, changes) {
     onTasksChange(current => normalizeTasks(current).map(task => task.id === id ? { ...task, ...changes } : task))
+    setPlan(null)
+  }
+
+  function logProgress(task) {
+    const minutes = Number(progressInputs[task.id])
+    if (!Number.isFinite(minutes) || minutes <= 0) return
+    const updated = updateTaskProgress(task, minutes)
+    if (!updated) return
+    onTasksChange(current => normalizeTasks(current).map(item => item.id === task.id ? updated : item))
+    setProgressInputs(current => ({ ...current, [task.id]: '' }))
     setPlan(null)
   }
 
@@ -143,7 +154,11 @@ export default function PlannerView({ tasks, onTasksChange, onAddSession }) {
               <article className={`planner-task-row ${task.status === 'done' ? 'is-done' : ''}`} key={task.id}>
                 <div className="planner-task-main"><span className={`planner-task-type type-${task.type}`}>{task.type}</span><strong>{task.title}</strong><span className="planner-task-meta">{task.remainingMinutes} min left · {task.dueDate ? `Due ${task.dueDate}` : 'No due date'} · {task.priority} priority</span></div>
                 <div className="planner-task-actions">
-                  {task.status !== 'done' ? <button type="button" className="btn btn-secondary btn-xs" onClick={() => updateTask(task.id, { status: 'done', remainingMinutes: 0, completedAt: Date.now() })}>Mark done</button> : <button type="button" className="btn btn-secondary btn-xs" onClick={() => updateTask(task.id, { status: 'todo', remainingMinutes: task.estimatedMinutes, completedAt: null })}>Reopen</button>}
+                  {task.status !== 'done' ? <>
+                    <input className="planner-progress-input" type="number" min="1" max={task.remainingMinutes} placeholder="Min" aria-label={`Minutes completed on ${task.title}`} value={progressInputs[task.id] ?? ''} onChange={event => setProgressInputs(current => ({ ...current, [task.id]: event.target.value }))} />
+                    <button type="button" className="btn btn-secondary btn-xs" onClick={() => logProgress(task)}>Log time</button>
+                    <button type="button" className="btn btn-secondary btn-xs" onClick={() => updateTask(task.id, { status: 'done', remainingMinutes: 0, completedAt: Date.now() })}>Mark done</button>
+                  </> : <button type="button" className="btn btn-secondary btn-xs" onClick={() => updateTask(task.id, { status: 'todo', remainingMinutes: task.estimatedMinutes, completedAt: null })}>Reopen</button>}
                   <button type="button" className="btn btn-ghost btn-xs" onClick={() => removeTask(task.id)} aria-label={`Delete ${task.title}`}>Remove</button>
                 </div>
               </article>
