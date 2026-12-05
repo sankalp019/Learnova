@@ -133,7 +133,7 @@ export default function App() {
     return () => setPageTitle(DEFAULT_TITLE)
   }, [runningSession])
 
-  const handleAdd = useCallback(({ subject, duration, subtasks }) => {
+  const handleAdd = useCallback(({ subject, duration, subtasks, taskId }) => {
     const normalizedSubtasks = normalizeSubtasks(subtasks)
     const newSession = {
       id: uid(),
@@ -144,7 +144,7 @@ export default function App() {
       status: 'pending',
       createdAt: Date.now(),
       completedAt: null,
-      ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),
+      ...(normalizedSubtasks.length > 0 ? { subtasks: normalizedSubtasks } : {}),\n      ...(typeof taskId === 'string' ? { taskId } : {}),
     }
     setSessions(prev => [newSession, ...prev])
   }, [setSessions])
