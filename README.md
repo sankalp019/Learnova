@@ -1,5 +1,7 @@
 # StartStudy 📚
 
+> **Live preview:** [focused-startstudy.vercel.app](https://focused-startstudy.vercel.app) — latest frontend preview.
+
 > A focused study session web application designed to help students overcome procrastination by making it frictionless to start, track, and complete study sessions.
 
 ---
