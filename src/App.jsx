@@ -57,15 +57,22 @@ function formatDate(dateStr) {
 }
 
 function totalMinutes(sessions) {
-  return sessions.filter(s => s.status === 'completed').reduce((acc, s) => acc + s.duration, 0)
+  return sessions.filter(s => s.status === 'completed').reduce((acc, s) => acc + (s.focusedMinutes ?? s.duration), 0)
 }
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 }
 
-function completeSession(session, now = Date.now()) {
-  return { ...session, remaining: 0, endsAt: null, status: 'completed', completedAt: now }
+function completeSession(session, now = Date.now(), focusedSeconds = session.duration * 60) {
+  return {
+    ...session,
+    remaining: 0,
+    endsAt: null,
+    status: 'completed',
+    completedAt: now,
+    focusedMinutes: Math.floor(Math.max(0, focusedSeconds) / 60),
+  }
 }
 
 function computeRemaining(session, now = Date.now()) {
@@ -248,11 +255,12 @@ export default function App() {
   const handleComplete = useCallback((id) => {
     const now = Date.now()
     const target = sessions.find(session => session.id === id)
-    if (target) {
-      const remaining = target.status === 'running' ? computeRemaining(target, now) : (target.remaining ?? target.duration * 60)
-      applyLinkedTaskProgress(target, (target.duration * 60 - remaining) / 60)
-    }
-    setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now) : s)))
+    const remaining = target
+      ? (target.status === 'running' ? computeRemaining(target, now) : (target.remaining ?? target.duration * 60))
+      : 0
+    const focusedSeconds = target ? Math.max(0, target.duration * 60 - remaining) : 0
+    if (target) applyLinkedTaskProgress(target, focusedSeconds / 60)
+    setSessions(prev => prev.map(s => (s.id === id ? completeSession(s, now, focusedSeconds) : s)))
   }, [sessions, setSessions, applyLinkedTaskProgress])
 
   const handleReset = useCallback((id) => {
