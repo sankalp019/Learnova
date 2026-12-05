@@ -32,6 +32,7 @@ StartStudy is an adaptive learning and workload system. It helps a student decid
 - [x] Add unit tests for task validation, progress, scheduling, breaks, and recovery.
 - [x] Integrate task creation and task state into the workspace UI.
 - [x] Link queued study blocks to tasks and subtract actual completed focus time.
+- [x] Persist applied task-progress credit so resetting a session cannot credit the same minutes twice.
 - [x] Add a permanent local-first Subject & Topic Library and task relationships.
 
 ### Stage 2 — Adaptive execution
