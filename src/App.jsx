@@ -891,7 +891,7 @@ export default function App() {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.18 }}
                 >
-                  <PracticeView onNavigate={setActiveView} />
+                  <PracticeView subjects={subjects} onSubjectsChange={setSubjects} onNavigate={setActiveView} />
                 </motion.div>
               )}
 
