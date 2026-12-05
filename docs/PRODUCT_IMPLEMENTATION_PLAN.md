@@ -52,9 +52,9 @@ StartStudy is an adaptive learning and workload system. It helps a student decid
 - [ ] Add workload limits and avoid overbooking.
 
 ### Stage 4 — Practice and mastery
-- [ ] Add manual active-recall prompts and confidence ratings.
-- [ ] Add spaced-revision scheduling based on recall outcomes.
-- [ ] Track topic-level evidence and uncertainty honestly.
+- [x] Add manual active-recall prompts and confidence ratings.
+- [x] Add a simple spaced-review schedule based on self-ratings (1/2/4/7/14-day intervals).
+- [x] Show topic-level self-reported recall evidence and label its limitations honestly.
 - [ ] Replace time-only "mastery" claims with demonstrated-learning indicators.
 
 ### Stage 5 — AI assistance
@@ -76,7 +76,7 @@ The first implementation slice now includes a persistent task workload, custom s
 
 ## Definition of done
 
-A student can enter a mix of assignments, learning goals, and revision tasks; set the time and energy they actually have; receive a plan that fits; complete or partially complete work; and regenerate the remaining plan after a missed or overrun block without losing task progress. The product explains what moved and why. Practice outcomes can eventually influence revision priorities.
+A student can enter a mix of assignments, learning goals, and revision tasks; set the time and energy they actually have; receive a plan that fits; complete or partially complete work; and regenerate the remaining plan after a missed or overrun block without losing task progress. The product explains what moved and why. Practice cards now use self-ratings to schedule simple review intervals and show topic-level recall confidence; these ratings are not objective mastery tests and do not yet change the adaptive workload priority score.
 
 ## Validation note
 
