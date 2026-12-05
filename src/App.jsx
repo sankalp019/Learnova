@@ -3,6 +3,7 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   BookOpenText,
+  LibraryBig,
   Flame,
   House,
   PenLine,
@@ -21,6 +22,8 @@ import SessionsView from './SessionsView'
 import ProgressView from './ProgressView'
 import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
+import LibraryView from './components/LibraryView'
+import './library.css'
 import FocusModeOverlay from './components/FocusModeOverlay'
 import LandingPage from './LandingPage'
 import './workspace-theme.css'
@@ -36,6 +39,7 @@ import {
 const NAV_ITEMS = [
   { id: 'today', label: 'Home', icon: House, href: '#today' },
   { id: 'sessions', label: 'Learning', icon: BookOpenText, href: '#learning' },
+  { id: 'library', label: 'Library', icon: LibraryBig, href: '#library' },
   { id: 'practice', label: 'Practice', icon: PenLine, href: '#practice' },
   { id: 'progress', label: 'Mastery', icon: Target, href: '#mastery' },
   { id: 'coach', label: 'Coach', icon: Sparkles, href: '#coach' },
@@ -803,6 +807,18 @@ export default function App() {
                 </motion.div>
               )}
 
+              {activeView === 'library' && (
+                <motion.div
+                  key="library"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <LibraryView />
+                </motion.div>
+              )}
+
               {activeView === 'progress' && (
                 <motion.div
                   key="progress"
@@ -861,7 +877,7 @@ export default function App() {
         </main>
 
         <nav className="mobile-tab-bar" aria-label="Mobile navigation">
-          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[0], NAV_ITEMS[1], NAV_ITEMS[2], NAV_ITEMS[3]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -880,7 +896,7 @@ export default function App() {
             <Timer size={17} aria-hidden="true" />
             <span>Focus</span>
           </button>
-          {[NAV_ITEMS[3], NAV_ITEMS[4]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[4], NAV_ITEMS[5]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
