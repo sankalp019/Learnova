@@ -22,6 +22,8 @@ import ProgressView from './ProgressView'
 import CoachView from './components/CoachView'
 import PracticeView from './components/PracticeView'
 import FocusModeOverlay from './components/FocusModeOverlay'
+import LandingPage from './LandingPage'
+import './workspace-theme.css'
 import {
   LogoIcon,
   CalendarIcon,
@@ -104,6 +106,7 @@ export default function App() {
   const [activeView, setActiveView] = useState('today')
   const [focusSessionId, setFocusSessionId] = useState(null)
   const [chartRange, setChartRange] = useState('7d')
+  const [showLanding, setShowLanding] = useState(true)
 
   const activeSessions = sessions.filter(s => s.status !== 'completed')
   const completedSessions = sessions.filter(s => s.status === 'completed')
@@ -308,6 +311,10 @@ export default function App() {
   }
 
   return (
+    <>
+      {showLanding ? (
+        <LandingPage onEnterWorkspace={() => setShowLanding(false)} />
+      ) : (
     <MotionConfig reducedMotion="user">
       <div className="desk-app">
         <aside className="sidebar">
@@ -901,5 +908,7 @@ export default function App() {
         </AnimatePresence>
       </div>
     </MotionConfig>
+      )}
+    </>
   )
 }
