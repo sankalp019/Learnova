@@ -79,7 +79,7 @@ export default function PracticeView({ subjects = [], onSubjectsChange, onNaviga
                 prompts: (topic.prompts || []).map(item => {
                   if (item.id !== prompt.id) return item
                   const reviewCount = (item.reviewCount || 0) + 1
-                  const confidenceScore = Math.round((((item.confidenceScore || 0) * (reviewCount - 1)) + rating) / reviewCount * 20)
+                  const previousRating = (item.confidenceScore || 0) / 20\n                  const confidenceScore = Math.round(((previousRating * (reviewCount - 1) + rating) / reviewCount) * 20)
                   return {
                     ...item,
                     reviewCount,
