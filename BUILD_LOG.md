@@ -81,3 +81,6 @@ The MVP has been built, pushed to GitHub, and deployed. The production build suc
 - Added CI verification for tests, lint, and production build.
 
 Verification is pending on the feature branch; do not treat this slice as production-ready until CI and browser checks pass.
+
+- Added recall cards with self-rated review intervals and topic-level recall evidence in Mastery.
+- Corrected focus analytics to use actual elapsed focus minutes when a session is completed early.
