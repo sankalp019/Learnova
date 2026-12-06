@@ -11,6 +11,29 @@ export default function LoginPage({ onBack }) {
   const [message, setMessage] = useState('')
   const [success, setSuccess] = useState(false)
 
+  async function signInWithGoogle() {
+    if (!supabase) {
+      setMessage('Authentication is not configured. Please contact the site owner.')
+      return
+    }
+
+    setBusy(true)
+    setMessage('')
+    setSuccess(false)
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      })
+
+      if (error) setMessage(error.message)
+    } catch (error) {
+      setMessage(error.message || 'Google sign-in could not be started. Please try again.')
+      setBusy(false)
+    }
+  }
+
   async function submit(event) {
     event.preventDefault()
     if (!supabase) {
@@ -58,6 +81,11 @@ export default function LoginPage({ onBack }) {
         <div className="login-kicker">YOUR LEARNING SPACE</div>
         <h1>{mode === 'signup' ? <>Make space<br /><em>to grow.</em></> : <>Welcome<br /><em>back.</em></>}</h1>
         <p className="login-copy">{mode === 'signup' ? 'Create your Learnova account to keep your sessions, plans and progress connected.' : 'Sign in with your email and password to continue to your personal learning workspace.'}</p>
+        <button className="google-submit" type="button" onClick={signInWithGoogle} disabled={busy}>
+          <span className="google-mark" aria-hidden="true">G</span>
+          {busy ? 'Connecting…' : 'Continue with Google'}
+        </button>
+        <div className="login-divider"><span>OR CONTINUE WITH EMAIL</span></div>
         <form className="login-form" onSubmit={submit}>
           <label htmlFor="learnova-email">Email address</label>
           <input id="learnova-email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={event => setEmail(event.target.value)} />
@@ -84,7 +112,12 @@ export default function LoginPage({ onBack }) {
         .login-kicker{margin-top:42px;color:#c2a28f;font:9px 'DM Mono',monospace;letter-spacing:1.5px}
         .login-card h1{margin:15px 0;color:#f1efe6;font-size:clamp(38px,8vw,50px);font-weight:500;letter-spacing:-2.8px;line-height:1.03}
         .login-card h1 em{font-family:'Playfair Display',Georgia,serif;color:#e38a69;font-weight:500}
-        .login-copy{margin:0 0 24px;color:#b9beb2;font-size:13px;line-height:1.8}
+        .login-copy{margin:0 0 22px;color:#b9beb2;font-size:13px;line-height:1.8}
+        .google-submit{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #ffffff30;background:#f1efe6;color:#252820;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+        .google-submit:disabled{opacity:.65;cursor:wait}
+        .google-mark{font:700 19px Arial,sans-serif;color:#4285f4}
+        .login-divider{display:flex;align-items:center;gap:12px;margin:19px 0;color:#929b8c;font:9px 'DM Mono',monospace;letter-spacing:1px;white-space:nowrap}
+        .login-divider:before,.login-divider:after{content:'';height:1px;flex:1;background:#ffffff20}
         .login-form{display:grid;gap:9px}
         .login-form label{margin-top:5px;color:#d4d8ce;font-size:11px}
         .login-form input{width:100%;height:46px;box-sizing:border-box;padding:0 13px;border:1px solid #ffffff24;background:#20271f;color:#f1efe6;font:13px 'DM Sans',sans-serif;outline:none}
