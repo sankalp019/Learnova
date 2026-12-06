@@ -2,11 +2,11 @@
 
 This page is the evaluator-facing index for the product-development assignment. Keep every heading visible in the final submitted document and replace pending items only after verifying them.
 
-## 1. PRODUCT LINK — LIVE DEPLOYED PRODUCT
+## 1. PRODUCT LINK — LATEST AUTH-ENABLED PREVIEW
 
-**Learnova production URL:** https://learnova-workspace.vercel.app
+**Learnova preview URL:** https://learnova-odoub7pr2-sankalpsingh2807-5651.vercel.app
 
-The production deployment was verified as READY from GitHub `main` commit `2713e366d57f1fa742ee8a590a457a7afad8c517` on 6 December 2026. Recheck the live page in a normal browser before final upload.
+This preview is deployed from the `feature/supabase-auth-cloud-sync` feature branch and includes Supabase email/password authentication and per-user cloud workspace sync. The production deployment remains unchanged while PR #10 is open. Verify this preview in a normal browser before final upload.
 
 ## 2. GITHUB REPOSITORY
 
@@ -31,15 +31,16 @@ The app's learner-facing Mastery view is not a website-traffic dashboard. Before
 
 ## 4. DEMO ACCESS / TEST ACCOUNT
 
-**Current access model:** Guest mode. No login or demo username/password exists in this MVP.
+**Current access model:** Supabase email/password authentication. No shared demo credentials are provided.
 
 Evaluator steps:
-1. Open the product link.
-2. Select the option to enter the workspace.
-3. Add sample learning tasks and subjects.
-4. Try the planner, focus sessions, practice and mastery views.
+1. Open the preview link.
+2. Create an account using an email address you can access.
+3. Complete email confirmation if prompted, then sign in.
+4. Add sample learning tasks and subjects.
+5. Try the planner, focus sessions, practice and mastery views.
 
-Data is stored in the browser/device. Use a fresh browser profile for a clean demo. Do not claim that login, account management or cloud sync is available.
+Workspace snapshots are synced per authenticated user. Supabase's built-in email sender has a low sending quota; configure custom SMTP before inviting a large group to create accounts.
 
 ## 5. ALL ROUTES / NAVIGATION
 
