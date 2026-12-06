@@ -74,7 +74,7 @@ export default function LandingPage({ onEnterWorkspace }) {
           <a href="#approach">The approach</a>
           <a href="#workspace">The workspace</a>
         </nav>
-        <a className="ss-nav-cta" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Open workspace <ArrowRight size={15} /></a>
+        <a className="ss-nav-cta" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Sign in <ArrowRight size={15} /></a>
       </header>
 
       <section className="ss-hero">
@@ -83,10 +83,10 @@ export default function LandingPage({ onEnterWorkspace }) {
           <h1>Make what<br />you learn <span className="ss-highlight">stick.</span></h1>
           <p className="ss-hero-description">Move beyond hours at a desk. Build understanding, practise what matters, and come back to ideas until you truly know them.</p>
           <div className="ss-hero-actions">
-            <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Start learning <ArrowRight size={17} /></a>
+            <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Let's start <ArrowRight size={17} /></a>
             <a className="ss-button-quiet" href="#approach"><span className="ss-play"><Play size={11} fill="currentColor" /></span> See how it works</a>
           </div>
-          <div className="ss-hero-footnote"><span className="ss-footnote-mark">✳</span> No complicated setup. Start with what you want to learn.</div>
+          <div className="ss-hero-footnote"><span className="ss-footnote-mark">✳</span> Sign in once. Keep your learning connected.</div>
         </div>
         <ProductPreview />
         <div className="ss-hero-index"><span>01</span> / A DIFFERENT KIND OF STUDY SPACE</div>
@@ -118,18 +118,18 @@ export default function LandingPage({ onEnterWorkspace }) {
 
       <section className="ss-focus-band">
         <div className="ss-focus-orbit orbit-one" /><div className="ss-focus-orbit orbit-two" />
-        <div className="ss-focus-copy"><div className="ss-section-kicker">FOCUS HAS A PLACE HERE, TOO</div><h2>Less friction.<br /><em>More follow-through.</em></h2><p>When it's time to work, get a calm space to focus. Keep your sessions intentional, your next step visible, and distractions out of the way.</p><a className="ss-button-light" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Enter your workspace <ArrowRight size={16} /></a></div>
+        <div className="ss-focus-copy"><div className="ss-section-kicker">FOCUS HAS A PLACE HERE, TOO</div><h2>Less friction.<br /><em>More follow-through.</em></h2><p>When it's time to work, get a calm space to focus. Keep your sessions intentional, your next step visible, and distractions out of the way.</p><a className="ss-button-light" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Let's start <ArrowRight size={16} /></a></div>
         <div className="ss-focus-graphic" aria-hidden="true"><div className="ss-focus-ring ring-a" /><div className="ss-focus-ring ring-b" /><div className="ss-focus-center"><span>ONE THING</span><strong>at a time.</strong><i><Play size={13} fill="currentColor" /></i></div><span className="ss-focus-label label-a">UNDERSTAND</span><span className="ss-focus-label label-b">PRACTISE</span><span className="ss-focus-label label-c">REMEMBER</span></div>
       </section>
 
       <section className="ss-final-cta">
         <div className="ss-section-kicker">YOUR NEXT IDEA IS WAITING</div>
         <h2>Don't just cover it.<br /><em>Know it.</em></h2>
-        <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Start with Learnova <ArrowRight size={17} /></a>
+        <a className="ss-button-primary" href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Let's start <ArrowRight size={17} /></a>
         <span className="ss-final-note">A better relationship with learning starts one concept at a time.</span>
       </section>
 
-      <footer className="ss-footer"><Brand light /><span>LEARN WITH INTENTION. BUILD MASTERY OVER TIME.</span><a href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Open workspace <ChevronRight size={14} /></a></footer>
+      <footer className="ss-footer"><Brand light /><span>LEARN WITH INTENTION. BUILD MASTERY OVER TIME.</span><a href="#today" onClick={(event) => { event.preventDefault(); onEnterWorkspace() }}>Sign in <ChevronRight size={14} /></a></footer>
     </main>
   )
 }
