@@ -25,6 +25,8 @@ import LibraryView from './components/LibraryView'
 import { normalizeTasks, updateTaskProgress } from './utils/learningTasks'
 import { getTaskProgressCredit, resetSessionForAnotherRun } from './utils/sessionProgress'
 import LandingPage from './LandingPage'
+import AccountPanel from './components/AccountPanel'
+import { supabase } from './lib/supabase'
 import './workspace-theme.css'
 import {
   LogoIcon,
@@ -122,6 +124,95 @@ export default function App() {
   const [focusSessionId, setFocusSessionId] = useState(null)
   const [chartRange, setChartRange] = useState('7d')
   const [showLanding, setShowLanding] = useState(true)
+  const [cloudUser, setCloudUser] = useState(null)
+  const [cloudReady, setCloudReady] = useState(false)
+  const [cloudStatus, setCloudStatus] = useState('local')
+  const cloudLoadedUserRef = useRef(null)
+
+  useEffect(() => {
+    if (!supabase) {
+      setCloudReady(true)
+      return undefined
+    }
+    let active = true
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return
+      if (error) setCloudStatus('error')
+      setCloudUser(data.session?.user ?? null)
+      setCloudReady(true)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCloudUser(session?.user ?? null)
+      if (!session?.user) {
+        cloudLoadedUserRef.current = null
+        setCloudStatus('local')
+      }
+      setCloudReady(true)
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!supabase || !cloudReady || !cloudUser) return undefined
+    let cancelled = false
+    cloudLoadedUserRef.current = null
+    setCloudStatus('loading')
+    async function loadWorkspace() {
+      const { data, error } = await supabase
+        .from('workspace_snapshots')
+        .select('data')
+        .eq('user_id', cloudUser.id)
+        .maybeSingle()
+      if (cancelled) return
+      if (error) {
+        setCloudStatus('error')
+        return
+      }
+      const snapshot = data?.data
+      if (snapshot && typeof snapshot === 'object') {
+        const sessionsByDate = snapshot.sessionsByDate || {}
+        Object.entries(sessionsByDate).forEach(([date, value]) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(value)) {
+            localStorage.setItem('startstudy-sessions-' + date, JSON.stringify(value))
+          }
+        })
+        setSessions(Array.isArray(sessionsByDate[today]) ? sessionsByDate[today] : [])
+        setTasks(Array.isArray(snapshot.tasks) ? snapshot.tasks : [])
+        setSubjects(Array.isArray(snapshot.subjects) ? snapshot.subjects : [])
+      } else {
+        setCloudStatus('saving')
+      }
+      cloudLoadedUserRef.current = cloudUser.id
+      setCloudStatus('synced')
+    }
+    loadWorkspace()
+    return () => { cancelled = true }
+  }, [cloudUser, cloudReady, today, setSessions, setTasks, setSubjects])
+
+  useEffect(() => {
+    if (!supabase || !cloudReady || !cloudUser || cloudLoadedUserRef.current !== cloudUser.id) return undefined
+    setCloudStatus('saving')
+    const timer = window.setTimeout(async () => {
+      const sessionsByDate = {}
+      Object.keys(localStorage).filter(key => key.startsWith('startstudy-sessions-')).forEach(key => {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || '[]')
+          if (Array.isArray(value)) sessionsByDate[key.slice('startstudy-sessions-'.length)] = value
+        } catch { /* ignore malformed local data */ }
+      })
+      sessionsByDate[today] = sessions
+      const { error } = await supabase.from('workspace_snapshots').upsert({
+        user_id: cloudUser.id,
+        data: { sessionsByDate, tasks, subjects },
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' })
+      setCloudStatus(error ? 'error' : 'synced')
+    }, 900)
+    return () => window.clearTimeout(timer)
+  }, [cloudUser, cloudReady, sessions, tasks, subjects, today])
 
   const activeSessions = sessions.filter(s => s.status !== 'completed')
   const completedSessions = sessions.filter(s => s.status === 'completed')
@@ -423,6 +514,7 @@ export default function App() {
                 <CalendarIcon size={15} />
                 <span>{formatDate(today)}</span>
               </div>
+              <AccountPanel user={cloudUser} status={cloudStatus} enabled={Boolean(supabase)} />
             </div>
           </header>
 
@@ -901,7 +993,7 @@ export default function App() {
             <footer className="desk-footer">
               <div>LERNOVA <span>·</span> MASTERY THROUGH CONSISTENT FOCUS</div>
               <p className="guest-storage-note">
-                Guest mode · Study data is stored locally in this browser and does not sync across devices.
+                {cloudUser ? 'Signed in · Your workspace syncs to your account.' : 'Guest mode · Study data is stored locally in this browser and does not sync across devices.'}
               </p>
             </footer>
           </div>
