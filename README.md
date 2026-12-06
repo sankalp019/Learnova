@@ -16,7 +16,7 @@
 
 ## DEMO ACCESS
 
-**Guest mode — no demo username or password is required or available.** Open the product link and enter the workspace. Data is stored in the current browser/device using local storage; it does not sync across devices. Use a fresh browser profile for a clean evaluator demo. Authentication and cloud sync are not implemented.
+**Guest mode — no demo username or password is required or available.** Open the product link and enter the workspace. Data is stored in the current browser/device using local storage; it does not sync across devices. Use a fresh browser profile for a clean evaluator demo. Email/password authentication and per-user cloud workspace sync are available on the Supabase-enabled preview branch. Guest mode remains available without an account. Cloud sync covers dated study sessions, planner tasks and the subject library; other app data is not currently synced.
 
 ## EVALUATOR QUICK LINKS
 
@@ -60,6 +60,7 @@ The scheduler is deterministic and explainable. It makes planning decisions from
 - JavaScript ES modules
 - CSS with Geist typography
 - Browser local storage for guest persistence
+- Supabase Auth and per-user workspace snapshot sync for signed-in users
 - Node test runner and Oxlint
 - Vercel deployment
 

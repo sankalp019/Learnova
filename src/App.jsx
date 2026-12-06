@@ -172,6 +172,7 @@ export default function App() {
         return
       }
       const snapshot = data?.data
+      const previousOwner = localStorage.getItem('learnova-cloud-owner')
       if (snapshot && typeof snapshot === 'object') {
         const sessionsByDate = snapshot.sessionsByDate || {}
         Object.entries(sessionsByDate).forEach(([date, value]) => {
@@ -182,9 +183,15 @@ export default function App() {
         setSessions(Array.isArray(sessionsByDate[today]) ? sessionsByDate[today] : [])
         setTasks(Array.isArray(snapshot.tasks) ? snapshot.tasks : [])
         setSubjects(Array.isArray(snapshot.subjects) ? snapshot.subjects : [])
+      } else if (previousOwner && previousOwner !== cloudUser.id) {
+        Object.keys(localStorage).filter(key => key.startsWith('startstudy-sessions-')).forEach(key => localStorage.removeItem(key))
+        setSessions([])
+        setTasks([])
+        setSubjects([])
       } else {
         setCloudStatus('saving')
       }
+      localStorage.setItem('learnova-cloud-owner', cloudUser.id)
       cloudLoadedUserRef.current = cloudUser.id
       setCloudStatus('synced')
     }
