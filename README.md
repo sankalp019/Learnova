@@ -2,9 +2,11 @@
 
 > An adaptive learning and mastery workspace that helps learners organise knowledge, plan realistically, practise deliberately and retain what they understand.
 
-## PRODUCT LINK — LIVE DEPLOYED WEBSITE
+## PRODUCT LINK — LATEST AUTH-ENABLED PREVIEW
 
-**https://learnova-workspace.vercel.app**
+**https://learnova-odoub7pr2-sankalpsingh2807-5651.vercel.app**
+
+This is the feature-branch preview with Supabase email/password authentication and per-user cloud workspace sync. The production deployment remains unchanged until the pull request is reviewed and merged.
 
 ## GITHUB REPOSITORY
 
@@ -16,7 +18,7 @@
 
 ## DEMO ACCESS
 
-**Guest mode — no demo username or password is required or available.** Open the product link and enter the workspace. Data is stored in the current browser/device using local storage; it does not sync across devices. Use a fresh browser profile for a clean evaluator demo. Email/password authentication and per-user cloud workspace sync are available on the Supabase-enabled preview branch. Guest mode remains available without an account. Cloud sync covers dated study sessions, planner tasks and the subject library; other app data is not currently synced.
+**Email/password account required.** Create an account with a valid email address, confirm the email if prompted, then sign in to enter the workspace. Each account has its own cloud workspace snapshot. The preview uses Supabase Auth and per-user cloud sync. Supabase's built-in email sender has a low sending quota, so simultaneous account creation may be constrained until custom SMTP is configured.
 
 ## EVALUATOR QUICK LINKS
 
