@@ -159,6 +159,14 @@ export default function App() {
     }
   }, [])
 
+  // A restored OAuth session must bypass the public landing page and enter the workspace.
+  useEffect(() => {
+    if (cloudReady && cloudUser) {
+      setShowLanding(false)
+      setShowLogin(false)
+    }
+  }, [cloudReady, cloudUser])
+
   useEffect(() => {
     if (!supabase || !cloudReady || !cloudUser) return undefined
     let cancelled = false
