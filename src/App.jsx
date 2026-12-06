@@ -25,6 +25,7 @@ import LibraryView from './components/LibraryView'
 import { normalizeTasks, updateTaskProgress } from './utils/learningTasks'
 import { getTaskProgressCredit, resetSessionForAnotherRun } from './utils/sessionProgress'
 import LandingPage from './LandingPage'
+import LoginPage from './LoginPage'
 import AccountPanel from './components/AccountPanel'
 import { supabase } from './lib/supabase'
 import './workspace-theme.css'
@@ -124,6 +125,7 @@ export default function App() {
   const [focusSessionId, setFocusSessionId] = useState(null)
   const [chartRange, setChartRange] = useState('7d')
   const [showLanding, setShowLanding] = useState(true)
+  const [showLogin, setShowLogin] = useState(false)
   const [cloudUser, setCloudUser] = useState(null)
   const [cloudReady, setCloudReady] = useState(false)
   const [cloudStatus, setCloudStatus] = useState('local')
@@ -146,6 +148,8 @@ export default function App() {
       if (!session?.user) {
         cloudLoadedUserRef.current = null
         setCloudStatus('local')
+        setShowLanding(true)
+        setShowLogin(false)
       }
       setCloudReady(true)
     })
@@ -451,8 +455,8 @@ export default function App() {
   return (
     <>
       {showLanding ? (
-        <LandingPage onEnterWorkspace={() => setShowLanding(false)} />
-      ) : (
+        <LandingPage onEnterWorkspace={() => { setShowLanding(false); setShowLogin(!cloudUser) }} />
+      ) : cloudUser ? (
     <MotionConfig reducedMotion="user">
       <div className="desk-app">
         <aside className="sidebar">
@@ -1054,6 +1058,10 @@ export default function App() {
         </AnimatePresence>
       </div>
     </MotionConfig>
+      ) : showLogin ? (
+        <LoginPage onBack={() => { setShowLogin(false); setShowLanding(true) }} />
+      ) : (
+        <LandingPage onEnterWorkspace={() => { setShowLanding(false); setShowLogin(!cloudUser) }} />
       )}
     </>
   )
