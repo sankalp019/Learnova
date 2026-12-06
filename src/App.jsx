@@ -1026,7 +1026,7 @@ export default function App() {
             <Timer size={17} aria-hidden="true" />
             <span>Focus</span>
           </button>
-          {[NAV_ITEMS[5], NAV_ITEMS[6]].map(({ id, label, icon: Icon }) => (
+          {[NAV_ITEMS[5]].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
