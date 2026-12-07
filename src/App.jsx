@@ -127,6 +127,7 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true)
   const [showLogin, setShowLogin] = useState(false)
   const [cloudUser, setCloudUser] = useState(null)
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
   const [cloudReady, setCloudReady] = useState(false)
   const [cloudStatus, setCloudStatus] = useState('local')
   const cloudLoadedUserRef = useRef(null)
@@ -143,7 +144,12 @@ export default function App() {
       setCloudUser(data.session?.user ?? null)
       setCloudReady(true)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecovery(true)
+        setShowLanding(false)
+        setShowLogin(true)
+      }
       setCloudUser(session?.user ?? null)
       if (!session?.user) {
         cloudLoadedUserRef.current = null
@@ -163,9 +169,9 @@ export default function App() {
   useEffect(() => {
     if (cloudReady && cloudUser) {
       setShowLanding(false)
-      setShowLogin(false)
+      if (!passwordRecovery) setShowLogin(false)
     }
-  }, [cloudReady, cloudUser])
+  }, [cloudReady, cloudUser, passwordRecovery])
 
   useEffect(() => {
     if (!supabase || !cloudReady || !cloudUser) return undefined
@@ -464,6 +470,12 @@ export default function App() {
     <>
       {showLanding ? (
         <LandingPage onEnterWorkspace={() => { setShowLanding(false); setShowLogin(!cloudUser) }} />
+      ) : passwordRecovery ? (
+        <LoginPage
+          recovery
+          onBack={() => { setPasswordRecovery(false); setShowLogin(false); setShowLanding(true) }}
+          onPasswordUpdated={() => { setPasswordRecovery(false); setShowLogin(false) }}
+        />
       ) : cloudUser ? (
     <MotionConfig reducedMotion="user">
       <div className="desk-app">
