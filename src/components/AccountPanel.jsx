@@ -15,7 +15,7 @@ export default function AccountPanel({ user, status, enabled }) {
     setBusy(true)
     setMessage('')
     const result = mode === 'signup'
-      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
+      ? await supabase.auth.signUp({ email, password })
       : await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
     if (result.error) {
@@ -23,7 +23,7 @@ export default function AccountPanel({ user, status, enabled }) {
       return
     }
     if (mode === 'signup' && !result.data.session) {
-      setMessage('Check your email to confirm your account, then sign in.')
+      setMessage('Email confirmation is still enabled in Supabase. Disable Confirm email in Supabase Authentication settings to let accounts sign in immediately without sending confirmation emails.')
     } else {
       setOpen(false)
       setPassword('')
