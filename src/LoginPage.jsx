@@ -48,8 +48,7 @@ export default function LoginPage({ onBack }) {
       ? await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin },
-        })
+                  })
       : await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
@@ -63,7 +62,7 @@ export default function LoginPage({ onBack }) {
 
     if (mode === 'signup' && !result.data.session) {
       setSuccess(true)
-      setMessage('Account created. Check your email for the confirmation link, then return here to sign in.')
+      setMessage('Email confirmation is still enabled in Supabase. Disable Confirm email in Supabase Authentication settings to let accounts sign in immediately without sending confirmation emails.')
       setMode('signin')
       setPassword('')
       return
