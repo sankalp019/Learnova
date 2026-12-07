@@ -11,6 +11,8 @@ import {
   Timer,
   Check,
   ClipboardList,
+  Moon,
+  Sun,
 } from 'lucide-react'
 import { useLocalStorage } from './useLocalStorage'
 import { normalizeSubtasks, summarizeStudyHistory } from './utils/studyHistory'
@@ -114,6 +116,11 @@ function setPageTitle(title) {
 
 export default function App() {
   const [today] = useState(todayKey)
+  const [theme, setTheme] = useState(() => localStorage.getItem('learnova-theme') === 'dark' ? 'dark' : 'light')
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('learnova-theme', theme)
+  }, [theme])
   const [sessions, setSessions] = useLocalStorage('startstudy-sessions-' + today, EMPTY_SESSIONS)
   const sessionsRef = useRef(sessions)
   useEffect(() => { sessionsRef.current = sessions }, [sessions])
@@ -541,6 +548,16 @@ export default function App() {
                 </button>
               )}
 
+              <button
+                type="button"
+                className="theme-toggle"
+                onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              >
+                {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+                <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+              </button>
               <div className="topbar-date">
                 <CalendarIcon size={15} />
                 <span>{formatDate(today)}</span>
