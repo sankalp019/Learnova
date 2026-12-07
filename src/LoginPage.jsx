@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
-export default function LoginPage({ onBack }) {
+export default function LoginPage({ onBack, recovery = false, onPasswordUpdated }) {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,6 +44,34 @@ export default function LoginPage({ onBack }) {
     setMessage('')
     setSuccess(false)
 
+    if (recovery) {
+      const { error } = await supabase.auth.updateUser({ password })
+      setBusy(false)
+      if (error) {
+        setMessage(error.message)
+        return
+      }
+      setSuccess(true)
+      setMessage('Your password has been updated. You can now continue to Learnova.')
+      setPassword('')
+      onPasswordUpdated?.()
+      return
+    }
+
+    if (mode === 'forgot') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin,
+      })
+      setBusy(false)
+      if (error) {
+        setMessage(error.message)
+        return
+      }
+      setSuccess(true)
+      setMessage('If an account exists for this email, a password reset link has been sent. Check your inbox.')
+      return
+    }
+
     const result = mode === 'signup'
       ? await supabase.auth.signUp({
           email: email.trim(),
@@ -78,28 +106,34 @@ export default function LoginPage({ onBack }) {
       <section className="login-card">
         <a className="login-brand" href="/" aria-label="Learnova home"><span className="login-brand-mark">L</span> learnova</a>
         <div className="login-kicker">YOUR LEARNING SPACE</div>
-        <h1>{mode === 'signup' ? <>Make space<br /><em>to grow.</em></> : <>Welcome<br /><em>back.</em></>}</h1>
-        <p className="login-copy">{mode === 'signup' ? 'Create your Learnova account to keep your sessions, plans and progress connected.' : 'Sign in with your email and password to continue to your personal learning workspace.'}</p>
+        <h1>{recovery ? <>Choose a<br /><em>new password.</em></> : mode === 'forgot' ? <>Reset your<br /><em>password.</em></> : mode === 'signup' ? <>Make space<br /><em>to grow.</em></> : <>Welcome<br /><em>back.</em></>}</h1>
+        <p className="login-copy">{recovery ? 'Choose a new password for your Learnova account.' : mode === 'forgot' ? 'Enter the email address linked to your account. We will send you a secure reset link.' : mode === 'signup' ? 'Create your Learnova account to keep your sessions, plans and progress connected.' : 'Sign in with your email and password to continue to your personal learning workspace.'}</p>
         <button className="google-submit" type="button" onClick={signInWithGoogle} disabled={busy}>
           <span className="google-mark" aria-hidden="true">G</span>
           {busy ? 'Connecting…' : 'Continue with Google'}
         </button>
         <div className="login-divider"><span>OR CONTINUE WITH EMAIL</span></div>
         <form className="login-form" onSubmit={submit}>
-          <label htmlFor="learnova-email">Email address</label>
-          <input id="learnova-email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={event => setEmail(event.target.value)} />
-          <label htmlFor="learnova-password">Password</label>
-          <div className="login-password-wrap">
-            <input id="learnova-password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} placeholder="At least 6 characters" required value={password} onChange={event => setPassword(event.target.value)} />
-            <button type="button" className="login-show-password" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-          </div>
+          {!recovery && <>
+            <label htmlFor="learnova-email">Email address</label>
+            <input id="learnova-email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={event => setEmail(event.target.value)} />
+          </>}
+          {(recovery || mode !== 'forgot') && <>
+            {!recovery && <label htmlFor="learnova-password">Password</label>}
+            <div className="login-password-wrap">
+              <input id="learnova-password" type={showPassword ? 'text' : 'password'} autoComplete={recovery || mode === 'signup' ? 'new-password' : 'current-password'} minLength={6} placeholder="At least 6 characters" required value={password} onChange={event => setPassword(event.target.value)} />
+              <button type="button" className="login-show-password" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+            </div>
+          </>}
           <button className="email-submit" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
+            {busy ? 'Please wait…' : recovery ? 'Update password' : mode === 'forgot' ? 'Send reset link' : mode === 'signup' ? 'Create account' : 'Sign in'}
             {!busy && <ArrowRight size={16} />}
           </button>
         </form>
         {message && <p className={success ? 'login-message success' : 'login-message'} role="status">{message}</p>}
-        <p className="login-switch">{mode === 'signup' ? 'Already have an account?' : "Don't have an account?"} <button type="button" onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setMessage(''); setSuccess(false) }}>{mode === 'signup' ? 'Sign in' : 'Create account'}</button></p>
+        {!recovery && mode === 'signin' && <p className="login-switch"><button type="button" onClick={() => { setMode('forgot'); setMessage(''); setSuccess(false) }}>Forgot password?</button></p>}
+        {!recovery && mode !== 'forgot' && <p className="login-switch">{mode === 'signup' ? 'Already have an account?' : "Don't have an account?"} <button type="button" onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setMessage(''); setSuccess(false) }}>{mode === 'signup' ? 'Sign in' : 'Create account'}</button></p>}
+        {!recovery && mode === 'forgot' && <p className="login-switch">Remembered it? <button type="button" onClick={() => { setMode('signin'); setMessage(''); setSuccess(false) }}>Back to sign in</button></p>}
         <p className="login-privacy">Your workspace is private to your account. Your study data syncs securely through Supabase.</p>
       </section>
       <style>{`
