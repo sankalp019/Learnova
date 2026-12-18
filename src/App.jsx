@@ -116,7 +116,7 @@ function setPageTitle(title) {
 
 export default function App() {
   const [today] = useState(todayKey)
-  const [theme, setTheme] = useState(() => localStorage.getItem('learnova-theme') === 'dark' ? 'dark' : 'light')
+  const [theme, setTheme] = useState(() => localStorage.getItem('learnova-theme') === 'light' ? 'light' : 'dark')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('learnova-theme', theme)
