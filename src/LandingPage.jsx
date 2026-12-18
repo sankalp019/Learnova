@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowRight, Brain, Check, ChevronRight, CircleHelp, Layers3, Play, Sparkles, Target } from 'lucide-react'
 import './landing.css'
+import LearnovaWorld from './components/LearnovaWorld.jsx'
 
 const steps = [
   { number: '01', title: 'Understand', description: 'Break a subject into clear concepts and see how the ideas connect.', icon: Layers3 },
@@ -17,52 +18,6 @@ function Brand({ light = false }) {
   )
 }
 
-function ProductPreview() {
-  return (
-    <div className="ss-preview-wrap" aria-label="Illustrative preview of the Learnova learning workspace">
-      <div className="ss-preview-glow" />
-      <div className="ss-preview">
-        <div className="ss-preview-top">
-          <div className="ss-preview-brand"><span className="ss-mini-mark">s</span> learnova <span className="ss-preview-divider">/</span> learning path</div>
-          <span className="ss-preview-tag"><span /> YOUR LEARNING SPACE</span>
-        </div>
-        <div className="ss-preview-body">
-          <aside className="ss-preview-sidebar">
-            <span className="ss-sidebar-label">YOUR SPACE</span>
-            <span className="ss-sidebar-item active">◈ <span>Learning path</span></span>
-            <span className="ss-sidebar-item">◷ <span>Focus sessions</span></span>
-            <span className="ss-sidebar-item">⌁ <span>Practice</span></span>
-            <span className="ss-sidebar-item">◎ <span>Mastery</span></span>
-            <div className="ss-sidebar-bottom"><span className="ss-avatar">L</span><span>Learning mode<small>One step at a time</small></span></div>
-          </aside>
-          <div className="ss-preview-main">
-            <div className="ss-preview-eyebrow">YOUR CURRENT TOPIC <span>•</span> MATHEMATICS</div>
-            <h3>Understand<br /><em>derivatives.</em></h3>
-            <p className="ss-preview-intro">A concept is only yours when you can explain why it works.</p>
-            <div className="ss-map">
-              <div className="ss-map-line line-one" /><div className="ss-map-line line-two" /><div className="ss-map-line line-three" />
-              <div className="ss-map-node node-main"><span>CORE IDEA</span><strong>Derivatives</strong><small>Rate of change</small></div>
-              <div className="ss-map-node node-left"><span>FOUNDATION</span><strong>Limits</strong></div>
-              <div className="ss-map-node node-right"><span>APPLY IT</span><strong>Gradients</strong></div>
-              <div className="ss-map-node node-bottom"><span>NEXT CONCEPT</span><strong>Chain rule</strong></div>
-            </div>
-            <div className="ss-preview-bottom"><span><i /> CONCEPT MAP</span><span>Explore this topic <ArrowRight size={13} /></span></div>
-          </div>
-          <aside className="ss-preview-note">
-            <span className="ss-note-icon"><Sparkles size={15} /></span>
-            <span className="ss-note-label">A BETTER NEXT STEP</span>
-            <strong>Explain it<br />without notes.</strong>
-            <p>Try recalling the idea in your own words before moving on.</p>
-            <div className="ss-note-action">Start a recall check <ArrowRight size={13} /></div>
-          </aside>
-        </div>
-      </div>
-      <div className="ss-float-card ss-float-top"><span className="ss-float-check"><Check size={14} /></span><span>Learn with intention<small>Not just another timer</small></span></div>
-      <div className="ss-float-card ss-float-bottom"><span className="ss-float-spark">✳</span><span>Understand → Remember → Apply</span></div>
-      <div className="ss-preview-caption">A glimpse of learning with Learnova</div>
-    </div>
-  )
-}
 
 export default function LandingPage({ onEnterWorkspace }) {
   return (
@@ -88,7 +43,7 @@ export default function LandingPage({ onEnterWorkspace }) {
           </div>
           <div className="ss-hero-footnote"><span className="ss-footnote-mark">✳</span> Sign in once. Keep your learning connected.</div>
         </div>
-        <ProductPreview />
+        <LearnovaWorld />
         <div className="ss-hero-index"><span>01</span> / A DIFFERENT KIND OF STUDY SPACE</div>
       </section>
 
