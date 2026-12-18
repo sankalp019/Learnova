@@ -292,3 +292,12 @@ body {
   .login-card { padding: 34px 25px !important; border-radius: 19px !important; transform: none; }
   .login-card:hover { transform: none; }
 }
+
+/* Landing header brand contrast: keep the wordmark readable on the light hero surface. */
+.ss-landing .ss-nav .ss-brand {
+  color: #17243a !important;
+  text-shadow: none;
+}
+.ss-landing .ss-nav .ss-brand-mark {
+  border-color: #72a7ff;
+}
