@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import './index.css'
+import './immersive-3d.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
